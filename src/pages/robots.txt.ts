@@ -7,14 +7,15 @@ export const GET: APIRoute = () => {
         'User-agent: *',
         'Allow: /',
         '',
+        `Sitemap: ${SITE_CONFIG.domain}/sitemap.xml`,
         `Sitemap: ${SITE_CONFIG.domain}/sitemap-index.xml`,
       ]
     : [
-        '# Development Preview Mode — SITE_INDEXABLE is not enabled',
+        '# Preview Mode — SITE_INDEXABLE=false',
         'User-agent: *',
         'Disallow: /',
         '',
-        `# Sitemap (enabled upon launch): ${SITE_CONFIG.domain}/sitemap-index.xml`,
+        `# Sitemap: ${SITE_CONFIG.domain}/sitemap.xml`,
       ];
 
   return new Response(lines.join('\n') + '\n', {

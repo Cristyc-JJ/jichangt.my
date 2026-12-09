@@ -71,6 +71,7 @@ for (const file of htmlFiles) {
   else validRoutes.add('/' + rel);
 }
 validRoutes.add('/rss.xml');
+validRoutes.add('/sitemap.xml');
 validRoutes.add('/sitemap-index.xml');
 validRoutes.add('/robots.txt');
 validRoutes.add('/search-index.json');
@@ -163,9 +164,17 @@ if (brokenInternalLinks.length > 0) {
 }
 
 // 3. Sitemap & Robots check
+const sitemapDirectPath = path.join(DIST, 'sitemap.xml');
 const sitemapIndexPath = path.join(DIST, 'sitemap-index.xml');
 const sitemap0Path = path.join(DIST, 'sitemap-0.xml');
 const robotsPath = path.join(DIST, 'robots.txt');
+if (!fs.existsSync(sitemapDirectPath)) errors.push('Missing dist/sitemap.xml');
+else {
+  const smd = fs.readFileSync(sitemapDirectPath, 'utf8');
+  if (!smd.includes('<?xml') || !smd.includes('<urlset') || !smd.includes(REQUIRED_DOMAIN)) {
+    errors.push('Invalid sitemap.xml content');
+  }
+}
 if (!fs.existsSync(sitemapIndexPath)) errors.push('Missing dist/sitemap-index.xml');
 else {
   const sm = fs.readFileSync(sitemapIndexPath, 'utf8');

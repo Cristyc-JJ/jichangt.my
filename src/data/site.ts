@@ -14,11 +14,9 @@ export const SITE_CONFIG = {
   language: 'zh-CN',
   locale: 'zh_CN',
   /**
-   * 索引控制开关：
-   * - 本地开发与测试构建默认保持 false（noindex, nofollow + Disallow: /）。
-   * - 正式生产上线构建通过环境变量 SITE_INDEXABLE=true（或 Cloudflare Pages 显式配置）切换为 true。
+   * 正式生产默认开启索引（true）；如需临时禁止索引可设置环境变量 SITE_INDEXABLE=false。
    */
-  indexable: process.env.SITE_INDEXABLE === 'true',
+  indexable: process.env.SITE_INDEXABLE !== 'false',
   ogImage: '/images/og-default.svg',
   logoHorizontal: '/images/logo-horizontal.svg',
   logoIcon: '/images/logo-icon.svg',

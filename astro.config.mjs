@@ -11,6 +11,8 @@ export default defineConfig({
       changefreq: 'weekly',
       priority: 0.7,
       lastmod: new Date(),
+      xslURL: '/sitemap.xsl',
+      filter: (page) => !page.endsWith('/404/'),
     }),
   ],
   markdown: {
