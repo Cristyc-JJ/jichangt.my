@@ -9,9 +9,9 @@
   --paper-pure: #FCFBF8;       /* 亮宣 */
   --paper-mist: #F1F1EC;       /* 烟宣 */
   --ink-pale: #D7D8D3;         /* 淡墨灰 */
-  --pine-gray: #8D918D;        /* 松烟灰 */
-  --ink-mid: #555955;          /* 中墨正文 */
-  --ink-deep: #252724;         /* 浓墨黑 */
+  --pine-gray: #616661;        /* 松烟灰（加深提升可读对比度） */
+  --ink-mid: #3E423E;          /* 中墨正文（清晰易读） */
+  --ink-deep: #1A1C1A;         /* 浓墨黑 */
   --cinnabar: #A83232;         /* 朱砂红 */
   --cinnabar-deep: #892323;
   --cinnabar-tint: rgba(168, 50, 50, 0.08);
@@ -30,13 +30,13 @@
   --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Menlo, Consolas, monospace;
 
   /* Fluid Editorial Scale */
-  --text-xs: 0.76rem;
-  --text-sm: 0.875rem;
-  --text-base: 0.98rem;
-  --text-lg: 1.18rem;
-  --text-xl: 1.44rem;
-  --text-2xl: clamp(1.48rem, 2.1vw, 1.92rem);
-  --text-3xl: clamp(1.95rem, 3.2vw, 2.85rem);
+  --text-xs: 0.84rem;
+  --text-sm: 0.94rem;
+  --text-base: 1.02rem;
+  --text-lg: 1.22rem;
+  --text-xl: 1.48rem;
+  --text-2xl: clamp(1.55rem, 2.2vw, 2rem);
+  --text-3xl: clamp(2rem, 3.2vw, 2.9rem);
 
   /* Wide 3-Column Portal Layout */
   --container-max: 1500px;
