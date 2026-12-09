@@ -1,0 +1,48 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ArticleCard from '@components/ArticleCard.astro';
+
+interface Props {
+  articles: CollectionEntry<'articles'>[];
+  title?: string;
+}
+
+const { articles, title = '延伸阅读' } = Astro.props;
+---
+
+{articles.length > 0 && (
+  <section class="related-articles">
+    <div class="chapter-head">
+      <div>
+        <p class="chapter-head__kicker">RELATED READING</p>
+        <h2 class="chapter-head__title">{title}</h2>
+      </div>
+      <a href="/articles/" class="chapter-head__more">全部文章 →</a>
+    </div>
+    <div class="related-grid">
+      {articles.map((article) => (
+        <ArticleCard article={article} />
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  .related-articles {
+    margin-top: 3.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--line-ink);
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.4rem;
+  }
+
+  @media (max-width: 900px) {
+    .related-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

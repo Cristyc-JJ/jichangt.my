@@ -1,0 +1,159 @@
+---
+/**
+ * AmbientInkBackdrop.astro — 全站动态水墨山河背景特效
+ * 在全站页面底层提供缓慢呼吸漂移的水墨山水、滚动视差与淡墨微粒，绝不遮挡正文阅读。
+ */
+---
+
+<div class="ambient-ink" aria-hidden="true" data-ambient-ink>
+  <div class="ambient-ink__painting" data-ambient-layer>
+    <picture>
+      <source srcset="/images/hero-shan-shui.avif" type="image/avif" />
+      <source srcset="/images/hero-shan-shui.webp" type="image/webp" />
+      <img src="/images/hero-shan-shui.jpg" alt="" width="1920" height="1080" loading="eager" decoding="async" />
+    </picture>
+  </div>
+
+  <!-- Slow drifting atmospheric mist across page horizon -->
+  <div class="ambient-ink__mist ambient-ink__mist--a"></div>
+  <div class="ambient-ink__mist ambient-ink__mist--b"></div>
+
+  <!-- Subtle drifting pale ink motes -->
+  <div class="ambient-ink__motes">
+    <span class="mote mote--1"></span>
+    <span class="mote mote--2"></span>
+    <span class="mote mote--3"></span>
+    <span class="mote mote--4"></span>
+    <span class="mote mote--5"></span>
+  </div>
+</div>
+
+<style>
+  .ambient-ink {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .ambient-ink__painting {
+    position: absolute;
+    inset: -4% -5%;
+    opacity: 0.14;
+    will-change: transform;
+    animation: inkScenicDrift 46s ease-in-out infinite alternate;
+  }
+
+  .ambient-ink__painting picture,
+  .ambient-ink__painting img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center bottom;
+    display: block;
+    filter: grayscale(100%) contrast(1.04);
+    mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.25) 36%, rgba(0, 0, 0, 0.85) 82%, #000 100%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.25) 36%, rgba(0, 0, 0, 0.85) 82%, #000 100%);
+  }
+
+  .ambient-ink__mist {
+    position: absolute;
+    left: -25%;
+    width: 150%;
+    background:
+      radial-gradient(ellipse 35% 58% at 22% 55%, rgba(248, 248, 245, 0.82), transparent 72%),
+      radial-gradient(ellipse 40% 56% at 74% 48%, rgba(248, 248, 245, 0.74), transparent 72%);
+  }
+
+  .ambient-ink__mist--a {
+    bottom: 12%;
+    height: 36vh;
+    animation: ambientMistA 34s ease-in-out infinite alternate;
+  }
+
+  .ambient-ink__mist--b {
+    bottom: -4%;
+    height: 28vh;
+    animation: ambientMistB 42s ease-in-out infinite alternate;
+  }
+
+  .ambient-ink__motes {
+    position: absolute;
+    inset: 0;
+  }
+
+  .mote {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(37, 39, 36, 0.14);
+    animation: moteRise 22s ease-in-out infinite alternate;
+  }
+  .mote--1 { width: 4px; height: 4px; top: 28%; left: 18%; animation-duration: 18s; }
+  .mote--2 { width: 5px; height: 5px; top: 64%; left: 32%; background: rgba(182, 154, 99, 0.22); animation-duration: 24s; }
+  .mote--3 { width: 3px; height: 3px; top: 42%; right: 24%; animation-duration: 20s; }
+  .mote--4 { width: 5px; height: 5px; top: 75%; right: 16%; background: rgba(168, 50, 50, 0.14); animation-duration: 26s; }
+  .mote--5 { width: 4px; height: 4px; top: 52%; left: 56%; animation-duration: 21s; }
+
+  @keyframes inkScenicDrift {
+    0% { transform: scale(1.03) translate3d(-1.4%, 0, 0); }
+    100% { transform: scale(1.08) translate3d(1.4%, -1.2%, 0); }
+  }
+
+  @keyframes ambientMistA {
+    0% { transform: translateX(-4%); }
+    100% { transform: translateX(4.5%); }
+  }
+
+  @keyframes ambientMistB {
+    0% { transform: translateX(4%); }
+    100% { transform: translateX(-4%); }
+  }
+
+  @keyframes moteRise {
+    0% { transform: translate(0, 0); opacity: 0.25; }
+    50% { transform: translate(12px, -18px); opacity: 0.75; }
+    100% { transform: translate(-10px, -30px); opacity: 0.2; }
+  }
+</style>
+
+<script>
+  const layer = document.querySelector<HTMLElement>('[data-ambient-layer]');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (layer && !reduceMotion) {
+    let px = 0;
+    let py = 0;
+    let sy = 0;
+    let raf = 0;
+
+    const render = () => {
+      raf = 0;
+      const scrollShift = Math.min(sy * 0.045, 70);
+      layer.style.translate = `${px.toFixed(1)}px ${(py - scrollShift).toFixed(1)}px`;
+    };
+
+    const schedule = () => {
+      if (!raf) raf = requestAnimationFrame(render);
+    };
+
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        px = ((e.clientX / window.innerWidth) - 0.5) * -14;
+        py = ((e.clientY / window.innerHeight) - 0.5) * -10;
+        schedule();
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        sy = window.scrollY;
+        schedule();
+      },
+      { passive: true }
+    );
+  }
+</script>

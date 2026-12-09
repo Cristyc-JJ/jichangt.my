@@ -1,0 +1,286 @@
+---
+/**
+ * BrandTrack.astro — Phase 04 品牌动态横向展示带
+ * 展示全部 12 家品牌 Logo：支持鼠标拖动、左右箭头、触屏滑动、平滑滚动、缓慢自动滚动（手动操作即暂停，绝无重复克隆错误）
+ */
+import { AIRPORT_BRANDS } from '@data/brands/index';
+---
+
+<section class="brand-track-sec" aria-label="12 家机场品牌横向展示带" data-brand-track-wrap>
+  <div class="container">
+    <div class="brand-track__bar">
+      <div class="brand-track__meta">
+        <span class="seal-mark seal-mark--solid">12月更新 · 12 家品牌长卷</span>
+        <span class="brand-track__hint">支持拖动 / 左右切换，点击直达独立品牌档案</span>
+      </div>
+      <div class="brand-track__controls">
+        <button type="button" class="track-arrow" aria-label="向左滑动品牌" data-track-prev>←</button>
+        <button type="button" class="track-arrow" aria-label="向右滑动品牌" data-track-next>→</button>
+      </div>
+    </div>
+
+    <div class="brand-track__viewport" data-brand-track tabindex="0" role="region" aria-label="12 家机场品牌列表">
+      {AIRPORT_BRANDS.map((brand) => (
+        <a
+          href={`/brands/${brand.slug}/`}
+          class:list={['track-item', brand.rank === 1 && 'is-flagship', brand.rank <= 3 && 'is-top']}
+        >
+          <span class="track-item__num num">{String(brand.rank).padStart(2, '0')}</span>
+          <div class="track-item__logo">
+            <img src={brand.logo} alt={`${brand.name}（${brand.englishName}）Logo`} width="40" height="40" loading="eager" draggable="false" />
+          </div>
+          <div class="track-item__info">
+            <strong class="track-item__name">{brand.name}</strong>
+            <span class="track-item__sub">{brand.lineCategory} · {brand.monthlyPlans[0]?.priceLabel ?? brand.startingPriceLabel}</span>
+          </div>
+          {brand.rank === 1 && <span class="track-item__tag">主推</span>}
+        </a>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .brand-track-sec {
+    background: var(--paper-pure);
+    border-bottom: 1px solid var(--line-ink);
+    padding-block: 1.05rem 1.25rem;
+  }
+
+  .brand-track__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .brand-track__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .brand-track__hint {
+    font-size: 0.78rem;
+    color: var(--pine-gray);
+  }
+
+  .brand-track__controls {
+    display: inline-flex;
+    gap: 0.35rem;
+    flex-shrink: 0;
+  }
+
+  .track-arrow {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--line-ink-strong);
+    background: var(--paper-white);
+    color: var(--ink-deep);
+    border-radius: 2px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all var(--dur-fast) ease;
+  }
+
+  .track-arrow:hover {
+    border-color: var(--cinnabar);
+    color: var(--cinnabar);
+  }
+
+  .brand-track__viewport {
+    display: flex;
+    gap: 0.85rem;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.35rem;
+    cursor: grab;
+    scrollbar-width: none;
+  }
+
+  .brand-track__viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .brand-track__viewport.is-dragging {
+    cursor: grabbing;
+    scroll-behavior: auto;
+    user-select: none;
+  }
+
+  .track-item {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.65rem 0.95rem;
+    min-width: 224px;
+    background: var(--paper-white);
+    border: 1px solid var(--line-ink);
+    transition:
+      transform var(--dur-fast) var(--ease-ink),
+      border-color var(--dur-fast) var(--ease-ink),
+      box-shadow var(--dur-fast) var(--ease-ink);
+  }
+
+  .track-item:hover {
+    transform: translateY(-2px);
+    border-color: var(--ink-deep);
+    box-shadow: var(--shadow-subtle);
+  }
+
+  .track-item.is-flagship {
+    border-color: var(--cinnabar);
+    border-left: 3px solid var(--cinnabar);
+    background: var(--paper-pure);
+  }
+
+  .track-item__num {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--pine-gray);
+  }
+
+  .track-item.is-top .track-item__num {
+    color: var(--cinnabar);
+  }
+
+  .track-item__logo {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    background: #ffffff;
+    border: 1px solid var(--line-ink);
+    border-radius: 4px;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .track-item__logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .track-item__info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .track-item__name {
+    font-family: var(--font-serif);
+    font-size: 0.95rem;
+    color: var(--ink-deep);
+    line-height: 1.25;
+  }
+
+  .track-item__sub {
+    font-size: 0.72rem;
+    color: var(--pine-gray);
+    white-space: nowrap;
+  }
+
+  .track-item__tag {
+    margin-left: auto;
+    font-size: 0.66rem;
+    padding: 0.08rem 0.35rem;
+    background: var(--cinnabar);
+    color: var(--paper-white);
+    border-radius: 2px;
+  }
+</style>
+
+<script>
+  const wrap = document.querySelector<HTMLElement>('[data-brand-track-wrap]');
+  const track = wrap?.querySelector<HTMLElement>('[data-brand-track]');
+  const prevBtn = wrap?.querySelector<HTMLButtonElement>('[data-track-prev]');
+  const nextBtn = wrap?.querySelector<HTMLButtonElement>('[data-track-next]');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (track) {
+    let userInteracted = false;
+    let direction = 1;
+    let isDown = false;
+    let startX = 0;
+    let startScroll = 0;
+    let dragged = false;
+
+    const pauseAuto = () => {
+      userInteracted = true;
+    };
+
+    prevBtn?.addEventListener('click', () => {
+      pauseAuto();
+      track.scrollBy({ left: -320, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+
+    nextBtn?.addEventListener('click', () => {
+      pauseAuto();
+      track.scrollBy({ left: 320, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+
+    // Pointer drag support
+    track.addEventListener('pointerdown', (e) => {
+      pauseAuto();
+      isDown = true;
+      dragged = false;
+      startX = e.clientX;
+      startScroll = track.scrollLeft;
+      track.classList.add('is-dragging');
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDown) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 6) dragged = true;
+      track.scrollLeft = startScroll - dx;
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!isDown) return;
+      isDown = false;
+      track.classList.remove('is-dragging');
+    });
+
+    track.addEventListener(
+      'click',
+      (e) => {
+        if (dragged) {
+          e.preventDefault();
+          dragged = false;
+        }
+      },
+      true
+    );
+
+    track.addEventListener('wheel', pauseAuto, { passive: true });
+    track.addEventListener('touchstart', pauseAuto, { passive: true });
+    track.addEventListener('mouseenter', pauseAuto);
+
+    // Gentle auto-scroll that stops permanently upon any manual user action (no duplicate cloning)
+    if (!reduceMotion) {
+      let rafId = 0;
+      const step = () => {
+        if (userInteracted) return;
+        const maxScroll = track.scrollWidth - track.clientWidth;
+        if (maxScroll > 0) {
+          track.scrollLeft += 0.45 * direction;
+          if (track.scrollLeft >= maxScroll - 1) direction = -1;
+          else if (track.scrollLeft <= 1) direction = 1;
+        }
+        rafId = requestAnimationFrame(step);
+      };
+      rafId = requestAnimationFrame(step);
+      window.addEventListener('beforeunload', () => cancelAnimationFrame(rafId));
+    }
+  }
+</script>

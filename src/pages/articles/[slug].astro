@@ -1,0 +1,388 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import RelatedArticles from '@components/RelatedArticles.astro';
+import { TOP_THREE_BRANDS } from '@data/brands/index';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('articles');
+  return articles.map((article) => ({
+    params: { slug: article.id },
+    props: { article, allArticles: articles },
+  }));
+}
+
+const { article, allArticles } = Astro.props;
+const { Content, headings } = await render(article);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+
+const related = allArticles
+  .filter((item) => item.id !== article.id)
+  .sort((a, b) => {
+    const aSame = a.data.category === article.data.category ? 1 : 0;
+    const bSame = b.data.category === article.data.category ? 1 : 0;
+    return bSame - aSame;
+  })
+  .slice(0, 3);
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '全部文章', href: '/articles/' },
+  { name: article.data.title, href: `/articles/${article.id}/` },
+];
+---
+
+<BaseLayout
+  title={article.data.title}
+  description={article.data.description}
+  canonicalPath={`/articles/${article.id}/`}
+  ogType="article"
+  breadcrumbs={breadcrumbs}
+  article={{
+    publishedAt: article.data.publishedAt,
+    updatedAt: article.data.updatedAt,
+    category: article.data.category,
+    tags: article.data.tags,
+  }}
+>
+  <div class="read-progress" aria-hidden="true">
+    <div class="read-progress__bar" data-read-progress></div>
+  </div>
+
+  <article class="section article-page">
+    <div class="container">
+      <Breadcrumb items={breadcrumbs} />
+
+      <header class="article-hero">
+        <div class="article-hero__meta">
+          <span class="seal-mark seal-mark--solid">{article.data.category}</span>
+          <span class="num">发布：{article.data.publishedAt}</span>
+          <span>·</span>
+          <span class="num">更新：{article.data.updatedAt}</span>
+          <span>·</span>
+          <span>{article.data.readingTime}</span>
+        </div>
+        <h1 class="article-hero__title">{article.data.title}</h1>
+        <p class="article-hero__desc">{article.data.description}</p>
+
+        {article.data.answerFirst && (
+          <div class="answer-box">
+            <span class="seal-mark">重点结论 · Answer-First</span>
+            <p>{article.data.answerFirst}</p>
+          </div>
+        )}
+
+        <div class="article-hero__tags">
+          {article.data.tags.map((tag) => (
+            <span class="article-hero__tag">#{tag}</span>
+          ))}
+        </div>
+      </header>
+
+      <div class="article-layout">
+        <div class="prose article-body" data-article-body>
+          <Content />
+
+          <!-- Natural Contextual Recommendation Bridge -->
+          <aside class="art-brand-bridge" aria-label="相关机场推荐入口">
+            <div class="art-brand-bridge__head">
+              <h3>延伸对比：2026 重点机场品牌档案</h3>
+              <a href="/recommend/2026-airport-ranking/">查看完整 12 家排行榜 →</a>
+            </div>
+            <div class="art-brand-bridge__row">
+              {TOP_THREE_BRANDS.map((b) => (
+                <a href={`/brands/${b.slug}/`} class="abb-card">
+                  <img src={b.logo} alt={`${b.name} Logo`} width="28" height="28" loading="lazy" />
+                  <div>
+                    <strong>{b.name}</strong>
+                    <span class="num">{b.startingPriceLabel}</span>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </aside>
+
+          <footer class="editorial-meta">
+            <p><strong>编辑归属：</strong>机场梯编辑部 · 更新时间 <span class="num">{article.data.updatedAt}</span> · 核验时间 <span class="num">{article.data.verifiedAt ?? article.data.updatedAt}</span></p>
+            <p><strong>资料状态：</strong>{article.data.dataStatus}</p>
+          </footer>
+        </div>
+
+        {tocHeadings.length > 0 && (
+          <aside class="article-toc" aria-label="文章目录导航">
+            <details class="article-toc__box" open>
+              <summary class="article-toc__title">目录导航</summary>
+              <ul class="article-toc__list">
+                {tocHeadings.map((h) => (
+                  <li class:list={['article-toc__item', h.depth === 3 && 'article-toc__item--sub']}>
+                    <a href={`#${h.slug}`}>{h.text}</a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </aside>
+        )}
+      </div>
+
+      <RelatedArticles articles={related} />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .read-progress {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 85;
+    pointer-events: none;
+  }
+
+  .read-progress__bar {
+    height: 100%;
+    width: 0%;
+    background: var(--cinnabar);
+  }
+
+  .article-hero {
+    padding-bottom: 1.7rem;
+    margin-bottom: 2.1rem;
+    border-bottom: 1.5px solid var(--ink-deep);
+  }
+
+  .article-hero__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.82rem;
+    color: var(--pine-gray);
+    margin-bottom: 1rem;
+  }
+
+  .article-hero__title {
+    font-size: clamp(1.7rem, 2.9vw, 2.4rem);
+    line-height: 1.28;
+    margin-bottom: 0.85rem;
+    max-width: 36ch;
+  }
+
+  .article-hero__desc {
+    font-size: 1rem;
+    color: var(--ink-mid);
+    max-width: 68ch;
+    margin-bottom: 1rem;
+  }
+
+  .answer-box {
+    padding: 0.95rem 1.15rem;
+    background: var(--paper-mist);
+    border-left: 3px solid var(--cinnabar);
+    margin-bottom: 1rem;
+  }
+
+  .answer-box p {
+    margin-top: 0.45rem;
+    font-size: 0.92rem;
+    color: var(--ink-deep);
+    line-height: 1.75;
+  }
+
+  .article-hero__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+  }
+
+  .article-hero__tag {
+    font-size: 0.78rem;
+    color: var(--pine-gray);
+  }
+
+  .article-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    gap: 2.8rem;
+    align-items: start;
+    padding-right: 42px;
+  }
+
+  .article-toc {
+    position: sticky;
+    top: calc(var(--header-height) + 1.6rem);
+  }
+
+  .article-toc__box {
+    border-left: 1px solid var(--line-ink);
+    padding-left: 1.1rem;
+  }
+
+  .article-toc__title {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 0.94rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--line-ink);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .article-toc__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.45rem;
+  }
+
+  .article-toc__item a {
+    display: block;
+    font-size: 0.83rem;
+    color: var(--ink-mid);
+    line-height: 1.5;
+  }
+
+  .article-toc__item a:hover {
+    color: var(--cinnabar);
+  }
+
+  .article-toc__item--sub {
+    padding-left: 0.78rem;
+    border-left: 1px solid var(--ink-pale);
+  }
+
+  .art-brand-bridge {
+    margin-top: 2.4rem;
+    padding: 1.15rem 1.25rem;
+    background: var(--paper-pure);
+    border: 1px solid var(--line-ink);
+    border-left: 3px solid var(--cinnabar);
+  }
+
+  .art-brand-bridge__head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .art-brand-bridge__head h3 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .art-brand-bridge__head a {
+    font-size: 0.82rem;
+    color: var(--cinnabar);
+    font-weight: 600;
+  }
+
+  .art-brand-bridge__row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .abb-card {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.65rem 0.75rem;
+    background: var(--paper-white);
+    border: 1px solid var(--line-ink);
+  }
+
+  .abb-card:hover {
+    border-color: var(--cinnabar);
+  }
+
+  .abb-card img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+    background: #ffffff;
+    border: 1px solid var(--line-ink);
+    padding: 2px;
+  }
+
+  .abb-card strong {
+    display: block;
+    font-size: 0.88rem;
+  }
+
+  .abb-card span {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--cinnabar);
+  }
+
+  .editorial-meta {
+    margin-top: 1.5rem;
+    padding: 0.9rem 1.1rem;
+    background: var(--paper-mist);
+    border: 1px solid var(--line-ink);
+    font-size: 0.8rem;
+    color: var(--ink-mid);
+  }
+
+  .editorial-meta p {
+    margin: 0.15rem 0;
+  }
+
+  @media (max-width: 960px) {
+    .article-layout {
+      grid-template-columns: 1fr;
+      padding-right: 0;
+    }
+    .article-toc {
+      order: -1;
+      position: static;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--line-ink);
+    }
+    .art-brand-bridge__row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('[data-read-progress]');
+  const body = document.querySelector<HTMLElement>('[data-article-body]');
+  if (bar && body) {
+    const update = () => {
+      const rect = body.getBoundingClientRect();
+      const total = Math.max(body.offsetHeight - window.innerHeight * 0.6, 1);
+      const passed = Math.min(Math.max(-rect.top + 120, 0), total);
+      bar.style.width = `${((passed / total) * 100).toFixed(1)}%`;
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+  }
+
+  document.querySelectorAll<HTMLPreElement>('.prose pre').forEach((pre) => {
+    pre.style.position = 'relative';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = '复制';
+    btn.style.cssText =
+      'position:absolute;top:8px;right:8px;padding:3px 9px;font-size:12px;border:1px solid rgba(248,248,245,0.35);background:rgba(37,39,36,0.85);color:#F8F8F5;cursor:pointer;border-radius:2px;';
+    btn.addEventListener('click', async () => {
+      const text = pre.querySelector('code')?.textContent || pre.textContent || '';
+      try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = '已复制';
+        setTimeout(() => (btn.textContent = '复制'), 1500);
+      } catch {
+        btn.textContent = '请手动复制';
+      }
+    });
+    pre.appendChild(btn);
+  });
+</script>

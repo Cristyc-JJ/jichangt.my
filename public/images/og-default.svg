@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="机场梯 JICHANG TI — 山海有路，连接有度">
+  <defs>
+    <linearGradient id="og-paper" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EFE9DC"/>
+      <stop offset="100%" stop-color="#E2D9C6"/>
+    </linearGradient>
+    <linearGradient id="og-mtn1" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#171918" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#171918" stop-opacity="0.03"/>
+    </linearGradient>
+    <linearGradient id="og-mtn2" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#171918" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#171918" stop-opacity="0.08"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#og-paper)"/>
+  <!-- Subtle border frame -->
+  <rect x="36" y="36" width="1128" height="558" fill="none" stroke="#B69A63" stroke-width="1.5" stroke-opacity="0.5"/>
+  <!-- Cinnabar Sun -->
+  <circle cx="910" cy="210" r="96" fill="#A83232" fill-opacity="0.88"/>
+  <!-- Ink Mountains -->
+  <path d="M0 470 Q240 310 490 420 T980 350 L1200 410 L1200 630 L0 630 Z" fill="url(#og-mtn1)"/>
+  <path d="M180 540 Q470 370 760 460 T1200 390 L1200 630 L180 630 Z" fill="url(#og-mtn2)"/>
+  <!-- Golden Network Arcs -->
+  <path d="M120 510 C320 420, 560 440, 740 330 S980 240, 1080 180" fill="none" stroke="#B69A63" stroke-width="2.5"/>
+  <path d="M240 540 C460 460, 680 480, 910 310" fill="none" stroke="#B69A63" stroke-width="1.5" stroke-dasharray="6 6"/>
+  <circle cx="740" cy="330" r="7" fill="#B69A63"/>
+  <circle cx="910" cy="310" r="9" fill="#E9E2D3" stroke="#B69A63" stroke-width="3"/>
+  <circle cx="1080" cy="180" r="6" fill="#B69A63"/>
+  <!-- Seal -->
+  <rect x="88" y="108" width="64" height="64" rx="10" fill="#A83232"/>
+  <path d="M104 154V126M120 154V124M136 154V132M104 136H136M104 146H136" stroke="#E9E2D3" stroke-width="3" stroke-linecap="round"/>
+  <!-- Title -->
+  <text x="88" y="258" fill="#171918" font-family="'Songti SC', 'Noto Serif SC', Georgia, serif" font-size="72" font-weight="700" letter-spacing="8">机场梯</text>
+  <text x="90" y="310" fill="#777D77" font-family="'Segoe UI', sans-serif" font-size="22" font-weight="600" letter-spacing="6">JICHANG TI · HTTPS://JICHANGT.MY</text>
+  <text x="90" y="382" fill="#171918" font-family="'Songti SC', 'Noto Serif SC', Georgia, serif" font-size="32" letter-spacing="3">山海有路，连接有度。</text>
+  <text x="90" y="432" fill="#4E534F" font-family="'Segoe UI', sans-serif" font-size="22">中国风科技网络知识与机场评测博客</text>
+</svg>

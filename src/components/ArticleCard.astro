@@ -1,0 +1,105 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  article: CollectionEntry<'articles'>;
+}
+
+const { article } = Astro.props;
+const { title, description, category, tags, updatedAt, readingTime } = article.data;
+const href = `/articles/${article.id}/`;
+---
+
+<article class="art-entry">
+  <div class="art-entry__meta">
+    <span class="seal-mark seal-mark--ink">{category}</span>
+    <span class="art-entry__date num">{updatedAt} · {readingTime}</span>
+  </div>
+
+  <h3 class="art-entry__title">
+    <a href={href}>{title}</a>
+  </h3>
+
+  <p class="art-entry__desc">{description}</p>
+
+  <div class="art-entry__foot">
+    <div class="art-entry__tags">
+      {tags.slice(0, 3).map((tag) => (
+        <span>#{tag}</span>
+      ))}
+    </div>
+    <a href={href} class="art-entry__read">阅读全文 →</a>
+  </div>
+</article>
+
+<style>
+  .art-entry {
+    display: flex;
+    flex-direction: column;
+    padding: 1.35rem;
+    background: var(--paper-pure);
+    border: 1px solid var(--line-ink);
+    height: 100%;
+    transition: border-color var(--dur-fast) ease;
+  }
+
+  .art-entry:hover {
+    border-color: var(--ink-deep);
+  }
+
+  .art-entry__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .art-entry__date {
+    font-size: 0.76rem;
+    color: var(--pine-gray);
+  }
+
+  .art-entry__title {
+    font-size: 1.12rem;
+    line-height: 1.42;
+    margin-bottom: 0.6rem;
+  }
+
+  .art-entry__title a:hover {
+    color: var(--cinnabar);
+  }
+
+  .art-entry__desc {
+    font-size: 0.88rem;
+    color: var(--ink-mid);
+    line-height: 1.72;
+    flex: 1;
+    margin-bottom: 1.1rem;
+  }
+
+  .art-entry__foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--line-ink);
+  }
+
+  .art-entry__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    font-size: 0.74rem;
+    color: var(--pine-gray);
+  }
+
+  .art-entry__read {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--cinnabar);
+  }
+</style>

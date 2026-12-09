@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="机场梯 Favicon">
+  <rect x="4" y="4" width="56" height="56" rx="10" fill="#A83232"/>
+  <rect x="8.5" y="8.5" width="47" height="47" rx="6.5" fill="none" stroke="#E9E2D3" stroke-width="1.8" stroke-opacity="0.72"/>
+  <!-- Stylized Eastern ladder + peak + network node ('梯' structural abstraction) -->
+  <path d="M18 46V20M31 46V18M46 46V24" stroke="#E9E2D3" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M18 28H46M18 37H46M24 20H39" stroke="#E9E2D3" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Golden network node crown -->
+  <circle cx="46" cy="18" r="4" fill="#B69A63" stroke="#E9E2D3" stroke-width="1.5"/>
+  <path d="M31 18L42.5 18" stroke="#B69A63" stroke-width="2" stroke-linecap="round"/>
+</svg>

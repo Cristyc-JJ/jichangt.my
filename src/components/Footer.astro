@@ -1,0 +1,188 @@
+---
+import { FOOTER_COLUMNS, SITE_CONFIG } from '@data/site';
+---
+
+<footer class="site-footer" data-pagefind-ignore>
+  <div class="container">
+    <div class="site-footer__grid">
+      <!-- Column 1: Brand Positioning & Introduction -->
+      <div class="site-footer__brand-col">
+        <div class="site-footer__brand">
+          <img
+            src={SITE_CONFIG.logoIcon}
+            alt={`${SITE_CONFIG.name} 朱砂印章标志`}
+            width="40"
+            height="40"
+            loading="lazy"
+          />
+          <div>
+            <p class="site-footer__name">{SITE_CONFIG.name}</p>
+            <p class="site-footer__en">{SITE_CONFIG.englishName} · {SITE_CONFIG.slogan}</p>
+          </div>
+        </div>
+        <p class="site-footer__intro">
+          机场梯（JICHANG TI）以东方水墨山河为视觉语境，专注 2026 机场推荐排行榜、12 家机场品牌独立档案、套餐价格横向对比与客户端配置指南。所有品牌与套餐参数由统一数据库驱动，持续维护更新。
+        </p>
+        <div class="site-footer__stamp">
+          <span class="seal-mark">山海有路</span>
+          <span class="site-footer__domain num">https://jichangt.my</span>
+        </div>
+      </div>
+
+      <!-- Column 2: Core Navigation -->
+      <div>
+        <h3 class="site-footer__heading">核心栏目导航</h3>
+        <ul class="site-footer__links">
+          {FOOTER_COLUMNS.coreLinks.map((item) => (
+            <li><a href={item.href}>{item.label}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- Column 3: About, Methodology, Contact, Privacy, Guide -->
+      <div>
+        <h3 class="site-footer__heading">站点信息与说明</h3>
+        <ul class="site-footer__links">
+          {FOOTER_COLUMNS.siteLinks.map((item) => (
+            <li><a href={item.href}>{item.label}</a></li>
+          ))}
+        </ul>
+        <p class="site-footer__contact">
+          编辑联络：<a href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a>
+        </p>
+      </div>
+    </div>
+
+    <div class="site-footer__bottom">
+      <p>© 2026 {SITE_CONFIG.name}（{SITE_CONFIG.englishName}）. 仅供网络技术学习与合规信息参考。</p>
+      <div class="site-footer__bottom-links">
+        <a href="/sitemap-index.xml">XML Sitemap</a>
+        <span>·</span>
+        <a href="/rss.xml">RSS 订阅</a>
+        <span>·</span>
+        <a href="/search/">站内检索</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--paper-mist);
+    border-top: 1px solid var(--line-ink);
+    padding-block: 3.6rem 2.1rem;
+    color: var(--ink-deep);
+  }
+
+  .site-footer__grid {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr 1fr;
+    gap: clamp(1.8rem, 4vw, 3.6rem);
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--line-ink);
+  }
+
+  .site-footer__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+  }
+
+  .site-footer__name {
+    font-family: var(--font-serif);
+    font-size: 1.28rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    line-height: 1.2;
+  }
+
+  .site-footer__en {
+    font-size: 0.76rem;
+    letter-spacing: 0.14em;
+    color: var(--pine-gray);
+    margin-top: 0.18rem;
+  }
+
+  .site-footer__intro {
+    font-size: 0.89rem;
+    line-height: 1.82;
+    color: var(--ink-mid);
+    max-width: 44ch;
+  }
+
+  .site-footer__stamp {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1.15rem;
+  }
+
+  .site-footer__domain {
+    font-size: 0.8rem;
+    color: var(--pine-gray);
+  }
+
+  .site-footer__heading {
+    font-family: var(--font-serif);
+    font-size: 0.98rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--line-ink);
+  }
+
+  .site-footer__links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.52rem;
+  }
+
+  .site-footer__links a {
+    font-size: 0.89rem;
+    color: var(--ink-mid);
+  }
+
+  .site-footer__links a:hover {
+    color: var(--cinnabar);
+  }
+
+  .site-footer__contact {
+    margin-top: 1.1rem;
+    padding-top: 0.85rem;
+    border-top: 1px dashed var(--line-ink);
+    font-size: 0.82rem;
+    color: var(--pine-gray);
+  }
+
+  .site-footer__contact a {
+    color: var(--cinnabar);
+  }
+
+  .site-footer__bottom {
+    padding-top: 1.35rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.8rem;
+    color: var(--pine-gray);
+  }
+
+  .site-footer__bottom-links {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .site-footer__bottom-links a:hover {
+    color: var(--cinnabar);
+  }
+
+  @media (max-width: 900px) {
+    .site-footer__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

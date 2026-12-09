@@ -1,0 +1,194 @@
+---
+/**
+ * FloatingRail.astro — Phase 04 右侧动态悬浮栏目轨道
+ * 桌面端：默认收缩仅显示简短编号/图标，鼠标悬停或聚焦时向左平滑展开文字；滚动自动高亮当前栏目。
+ * 移动端：转为底部紧凑控制条，不遮挡正文，无横向溢出。
+ */
+const isHome = Astro.url.pathname === '/';
+const railItems = [
+  { code: '荐', label: '推荐', href: isHome ? '#flagship' : '/recommendations/', id: 'flagship' },
+  { code: '榜', label: '排行', href: isHome ? '#rankings' : '/#rankings', id: 'rankings' },
+  { code: '档', label: '品牌', href: isHome ? '#brand-gallery' : '/brands/', id: 'brand-gallery' },
+  { code: '比', label: '套餐', href: isHome ? '#plan-compare' : '/compare/', id: 'plan-compare' },
+  { code: '评', label: '评测', href: isHome ? '#topics' : '/brands/edgenova/', id: 'topics' },
+  { code: '新', label: '更新', href: isHome ? '#latest' : '/articles/', id: 'latest' },
+];
+---
+
+<aside class="float-rail" aria-label="右侧动态栏目轨道" data-float-rail data-pagefind-ignore>
+  <div class="float-rail__inner">
+    {railItems.map((item, idx) => (
+      <a
+        href={item.href}
+        class:list={['float-rail__item', idx === 0 && 'is-active']}
+        data-rail-id={item.id}
+        title={item.label}
+      >
+        <span class="float-rail__label">{item.label}</span>
+        <span class="float-rail__badge">{item.code}</span>
+      </a>
+    ))}
+    <button type="button" class="float-rail__item float-rail__top" data-rail-top title="返回顶部" aria-label="返回顶部">
+      <span class="float-rail__label">返回顶部</span>
+      <span class="float-rail__badge">↑</span>
+    </button>
+  </div>
+</aside>
+
+<style>
+  .float-rail {
+    position: fixed;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 80;
+  }
+
+  .float-rail__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+
+  .float-rail__item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--line-ink-strong);
+    background: rgba(252, 251, 248, 0.94);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    color: var(--ink-deep);
+    border-radius: 3px;
+    box-shadow: var(--shadow-subtle);
+    cursor: pointer;
+    overflow: hidden;
+    transition:
+      border-color var(--dur-fast) var(--ease-ink),
+      background var(--dur-fast) var(--ease-ink),
+      color var(--dur-fast) var(--ease-ink);
+  }
+
+  .float-rail__label {
+    max-width: 0;
+    opacity: 0;
+    padding: 0;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    transition:
+      max-width var(--dur-base) var(--ease-ink),
+      opacity var(--dur-fast) var(--ease-ink),
+      padding var(--dur-base) var(--ease-ink);
+  }
+
+  .float-rail__badge {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-serif);
+    font-size: 0.78rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  /* Smooth leftward expansion on hover / focus */
+  .float-rail:hover .float-rail__label,
+  .float-rail:focus-within .float-rail__label,
+  .float-rail__item:hover .float-rail__label,
+  .float-rail__item:focus-visible .float-rail__label {
+    max-width: 84px;
+    opacity: 1;
+    padding-left: 0.75rem;
+    padding-right: 0.15rem;
+  }
+
+  .float-rail__item:hover {
+    border-color: var(--cinnabar);
+    color: var(--cinnabar);
+  }
+
+  .float-rail__item.is-active {
+    border-color: var(--cinnabar);
+    background: var(--cinnabar);
+    color: var(--paper-white);
+  }
+
+  .float-rail__top {
+    margin-top: 4px;
+    border-color: var(--ink-deep);
+  }
+
+  /* Mobile: Compact bottom floating bar (never obscures side content) */
+  @media (max-width: 960px) {
+    .float-rail {
+      top: auto;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      transform: none;
+    }
+
+    .float-rail__inner {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 6px;
+      background: rgba(252, 251, 248, 0.96);
+      border: 1px solid var(--line-ink-strong);
+      border-radius: 4px;
+      box-shadow: var(--shadow-float);
+    }
+
+    .float-rail__item {
+      flex: 1;
+      height: 32px;
+      justify-content: center;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      backdrop-filter: none;
+    }
+
+    .float-rail__label {
+      display: none;
+    }
+
+    .float-rail__badge {
+      width: auto;
+      height: auto;
+      font-size: 0.76rem;
+    }
+
+    .float-rail__top {
+      margin-top: 0;
+      flex: 0.8;
+    }
+  }
+</style>
+
+<script>
+  const rail = document.querySelector<HTMLElement>('[data-float-rail]');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (rail) {
+    const items = rail.querySelectorAll<HTMLAnchorElement>('[data-rail-id]');
+    const topBtn = rail.querySelector<HTMLButtonElement>('[data-rail-top]');
+
+    document.addEventListener('jct:active-section', (e) => {
+      const id = (e as CustomEvent<string>).detail;
+      items.forEach((item) => item.classList.toggle('is-active', item.dataset.railId === id));
+    });
+
+    topBtn?.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    });
+  }
+</script>

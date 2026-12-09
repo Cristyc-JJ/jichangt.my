@@ -1,0 +1,191 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '站内搜索', href: '/search/' },
+];
+---
+
+<BaseLayout
+  title="站内检索"
+  description="在机场梯（JICHANG TI）检索机场评测方法、Clash Verge Rev 教程、Shadowrocket 配置、代理协议与网络故障排查内容。"
+  canonicalPath="/search/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container container--narrow">
+      <Breadcrumb items={breadcrumbs} />
+      <div class="chapter-head">
+        <div>
+          <p class="chapter-head__kicker">SITE SEARCH</p>
+          <h1 class="chapter-head__title">站内全文检索</h1>
+          <p class="chapter-head__desc">
+            支持按文章标题、分类、协议名称、客户端名称或故障症状实时筛选站内资料。
+          </p>
+        </div>
+      </div>
+
+      <form class="search-page__form" role="search" data-page-search-form>
+        <label for="page-search-input" class="sr-only">输入搜索关键词</label>
+        <input
+          id="page-search-input"
+          type="search"
+          name="q"
+          placeholder="例如：Clash Verge Rev、专线机场、Shadowrocket、DNS、Hysteria2..."
+          autocomplete="off"
+          class="search-page__input"
+          data-page-search-input
+        />
+        <button type="submit" class="btn btn--ink">检索</button>
+      </form>
+
+      <p class="search-page__meta" data-page-search-meta>正在加载索引…</p>
+      <div class="search-page__list" data-page-search-results></div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .search-page__form {
+    display: flex;
+    gap: 0.65rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .search-page__input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.78rem 1rem;
+    border: 1px solid var(--line-ink-strong);
+    border-radius: var(--radius-xs);
+    background: var(--paper-pure);
+    color: var(--ink-deep);
+    font-size: 1rem;
+  }
+
+  .search-page__meta {
+    font-size: 0.84rem;
+    color: var(--pine-gray);
+    margin-bottom: 1.25rem;
+  }
+
+  .search-page__list {
+    border-top: 1.5px solid var(--ink-deep);
+  }
+
+  .search-page__list :global(.sp-card) {
+    display: block;
+    padding: 1.2rem 0;
+    border-bottom: 1px solid var(--line-ink);
+  }
+
+  .search-page__list :global(.sp-card:hover .sp-card__title) {
+    color: var(--cinnabar);
+  }
+
+  .search-page__list :global(.sp-card__top) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .search-page__list :global(.sp-card__title) {
+    font-family: var(--font-serif);
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--ink-deep);
+  }
+
+  .search-page__list :global(.sp-card__cat) {
+    font-size: 0.74rem;
+    color: var(--cinnabar);
+    border: 1px solid rgba(168, 50, 50, 0.35);
+    padding: 0.08rem 0.45rem;
+    flex-shrink: 0;
+  }
+
+  .search-page__list :global(.sp-card__desc) {
+    font-size: 0.88rem;
+    color: var(--ink-mid);
+    line-height: 1.7;
+  }
+</style>
+
+<script>
+  interface SearchDoc {
+    title: string;
+    description: string;
+    category: string;
+    tags: string[];
+    href: string;
+  }
+
+  const form = document.querySelector<HTMLFormElement>('[data-page-search-form]');
+  const input = document.querySelector<HTMLInputElement>('[data-page-search-input]');
+  const meta = document.querySelector<HTMLElement>('[data-page-search-meta]');
+  const container = document.querySelector<HTMLElement>('[data-page-search-results]');
+
+  function esc(str: string): string {
+    return str
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;');
+  }
+
+  async function init() {
+    if (!input || !meta || !container) return;
+    const res = await fetch('/search-index.json');
+    const docs = (await res.json()) as SearchDoc[];
+
+    const render = (raw: string) => {
+      const q = raw.trim().toLowerCase();
+      const terms = q.split(/\s+/).filter(Boolean);
+      const list = terms.length === 0
+        ? docs
+        : docs.filter((d) => {
+            const hay = `${d.title} ${d.description} ${d.category} ${d.tags.join(' ')}`.toLowerCase();
+            return terms.every((t) => hay.includes(t));
+          });
+
+      meta.textContent = terms.length === 0
+        ? `当前索引共收录 ${docs.length} 条文章与专题条目，输入关键词可即时过滤。`
+        : `关键词「${raw.trim()}」共匹配 ${list.length} 条结果。`;
+
+      container.innerHTML = list
+        .map(
+          (item) => `
+            <a href="${esc(item.href)}" class="sp-card">
+              <div class="sp-card__top">
+                <span class="sp-card__title">${esc(item.title)}</span>
+                <span class="sp-card__cat">${esc(item.category)}</span>
+              </div>
+              <p class="sp-card__desc">${esc(item.description)}</p>
+            </a>
+          `
+        )
+        .join('');
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const initial = params.get('q') || '';
+    input.value = initial;
+    render(initial);
+
+    input.addEventListener('input', () => render(input.value));
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const url = new URL(window.location.href);
+      if (input.value.trim()) url.searchParams.set('q', input.value.trim());
+      else url.searchParams.delete('q');
+      window.history.replaceState({}, '', url);
+      render(input.value);
+    });
+  }
+
+  void init();
+</script>

@@ -1,0 +1,396 @@
+---
+import { MAIN_NAV, SITE_CONFIG } from '@data/site';
+
+interface Props {
+  transparentOverHero?: boolean;
+}
+
+const { transparentOverHero = false } = Astro.props;
+const currentPath = Astro.url.pathname;
+---
+
+<header
+  class:list={['site-header', transparentOverHero && 'site-header--transparent']}
+  data-site-header
+  data-pagefind-ignore
+>
+  <div class="container site-header__inner">
+    <a href="/" class="site-header__brand" aria-label={`${SITE_CONFIG.name} 首页`}>
+      <img
+        src={SITE_CONFIG.logoHorizontal}
+        alt={`${SITE_CONFIG.name} ${SITE_CONFIG.englishName}`}
+        width="180"
+        height="40"
+        class="site-header__logo"
+        loading="eager"
+        decoding="async"
+      />
+    </a>
+
+    <!-- Clean Flat Navigation (Zero dense dropdowns) -->
+    <nav class="site-nav" aria-label="主导航">
+      <ul class="site-nav__list">
+        {MAIN_NAV.map((item) => {
+          const isActive =
+            item.href === '/'
+              ? currentPath === '/'
+              : currentPath === item.href || currentPath.startsWith(item.href);
+          return (
+            <li>
+              <a
+                href={item.href}
+                class:list={['site-nav__link', isActive && 'is-active']}
+                aria-current={isActive ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+
+    <!-- Right Controls: Minimal Search Icon + Mobile Trigger -->
+    <div class="site-header__actions">
+      <button
+        type="button"
+        class="icon-btn"
+        aria-label="打开站内搜索"
+        title="站内搜索 (Ctrl+K)"
+        data-search-open
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8" />
+          <path d="M20 20L16.3 16.3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <button
+        type="button"
+        class="icon-btn mobile-menu-btn"
+        aria-label="打开导航目录"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        data-mobile-toggle
+      >
+        <span class="mobile-menu-btn__bar"></span>
+        <span class="mobile-menu-btn__bar"></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Redesigned Mobile Chapter Drawer (Outside header to prevent fixed containing-block clipping) -->
+<div id="mobile-nav-drawer" class="mobile-drawer" hidden data-mobile-drawer data-pagefind-ignore>
+  <div class="container mobile-drawer__inner">
+    <div class="mobile-drawer__head">
+      <span class="seal-mark seal-mark--solid">{SITE_CONFIG.name}</span>
+      <span class="mobile-drawer__slogan">{SITE_CONFIG.slogan}</span>
+    </div>
+
+    <ul class="mobile-drawer__list">
+      {MAIN_NAV.map((item, idx) => (
+        <li>
+          <a href={item.href} class="mobile-drawer__link">
+            <span class="mobile-drawer__num num">0{idx + 1}</span>
+            <span class="mobile-drawer__label">{item.label}</span>
+            <span class="mobile-drawer__arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <div class="mobile-drawer__foot">
+      <button type="button" class="btn btn--ink mobile-drawer__search-btn" data-mobile-search-trigger>
+        打开站内全文检索
+      </button>
+      <p class="mobile-drawer__meta">{SITE_CONFIG.englishName} · jichangt.my</p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .site-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 90;
+    height: var(--header-height);
+    background: rgba(248, 248, 245, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line-ink);
+    transition:
+      background var(--dur-base) var(--ease-ink),
+      border-color var(--dur-base) var(--ease-ink);
+  }
+
+  .site-header--transparent:not(.is-scrolled) {
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-bottom-color: transparent;
+  }
+
+  .site-header__inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .site-header__brand {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .site-header__logo {
+    height: 38px;
+    width: auto;
+    display: block;
+  }
+
+  .site-nav {
+    margin-left: auto;
+  }
+
+  .site-nav__list {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .site-nav__link {
+    position: relative;
+    display: inline-block;
+    padding: 0.42rem 0.72rem;
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--ink-deep);
+    white-space: nowrap;
+  }
+
+  .site-nav__link::after {
+    content: "";
+    position: absolute;
+    left: 0.72rem;
+    right: 0.72rem;
+    bottom: 0.12rem;
+    height: 1.5px;
+    background: var(--cinnabar);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform var(--dur-fast) var(--ease-ink);
+  }
+
+  .site-nav__link:hover,
+  .site-nav__link.is-active {
+    color: var(--cinnabar);
+  }
+
+  .site-nav__link:hover::after,
+  .site-nav__link.is-active::after {
+    transform: scaleX(1);
+  }
+
+  .site-header__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border-radius: var(--radius-xs);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-deep);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all var(--dur-fast) var(--ease-ink);
+  }
+
+  .icon-btn:hover {
+    border-color: var(--line-ink-strong);
+    background: rgba(248, 248, 245, 0.85);
+    color: var(--cinnabar);
+  }
+
+  .mobile-menu-btn {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    border-color: var(--line-ink);
+  }
+
+  .mobile-menu-btn__bar {
+    width: 18px;
+    height: 1.6px;
+    background: currentColor;
+    transition: transform var(--dur-fast) ease;
+  }
+
+  .mobile-menu-btn[aria-expanded='true'] .mobile-menu-btn__bar:nth-child(1) {
+    transform: translateY(3.8px) rotate(45deg);
+  }
+  .mobile-menu-btn[aria-expanded='true'] .mobile-menu-btn__bar:nth-child(2) {
+    transform: translateY(-3.8px) rotate(-45deg);
+  }
+
+  /* Mobile Drawer */
+  .mobile-drawer {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    height: calc(100dvh - var(--header-height));
+    background: var(--paper-white);
+    border-top: 1px solid var(--line-ink);
+    overflow-y: auto;
+    z-index: 88;
+  }
+
+  .mobile-drawer__inner {
+    padding-block: 1.5rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+
+  .mobile-drawer__head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-bottom: 1.1rem;
+    margin-bottom: 0.6rem;
+    border-bottom: 1px solid var(--line-ink);
+  }
+
+  .mobile-drawer__slogan {
+    font-family: var(--font-serif);
+    font-size: 0.9rem;
+    color: var(--ink-mid);
+  }
+
+  .mobile-drawer__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .mobile-drawer__link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0.25rem;
+    border-bottom: 1px solid var(--line-ink);
+  }
+
+  .mobile-drawer__num {
+    font-size: 0.78rem;
+    color: var(--cinnabar);
+    letter-spacing: 0.1em;
+  }
+
+  .mobile-drawer__label {
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ink-deep);
+    flex: 1;
+  }
+
+  .mobile-drawer__arrow {
+    color: var(--pine-gray);
+  }
+
+  .mobile-drawer__foot {
+    margin-top: auto;
+    padding-top: 1.6rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .mobile-drawer__search-btn {
+    width: 100%;
+  }
+
+  .mobile-drawer__meta {
+    text-align: center;
+    font-family: var(--font-num);
+    font-size: 0.76rem;
+    letter-spacing: 0.14em;
+    color: var(--pine-gray);
+  }
+
+  @media (max-width: 980px) {
+    .site-nav {
+      display: none;
+    }
+    .mobile-menu-btn {
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .site-header__logo {
+      height: 34px;
+    }
+  }
+</style>
+
+<script>
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  const toggleBtn = document.querySelector<HTMLButtonElement>('[data-mobile-toggle]');
+  const drawer = document.querySelector<HTMLElement>('[data-mobile-drawer]');
+  const mobileSearchBtn = document.querySelector<HTMLButtonElement>('[data-mobile-search-trigger]');
+
+  if (header) {
+    const syncScroll = () => {
+      header.classList.toggle('is-scrolled', window.scrollY > 24);
+    };
+    window.addEventListener('scroll', syncScroll, { passive: true });
+    syncScroll();
+  }
+
+  if (toggleBtn && drawer) {
+    const setOpen = (open: boolean) => {
+      toggleBtn.setAttribute('aria-expanded', String(open));
+      drawer.hidden = !open;
+      document.body.style.overflow = open ? 'hidden' : '';
+      if (open && header) header.classList.add('is-scrolled');
+    };
+
+    toggleBtn.addEventListener('click', () => {
+      setOpen(toggleBtn.getAttribute('aria-expanded') !== 'true');
+    });
+
+    drawer.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => setOpen(false));
+    });
+
+    mobileSearchBtn?.addEventListener('click', () => {
+      setOpen(false);
+      document.dispatchEvent(new CustomEvent('jct:open-search'));
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && toggleBtn.getAttribute('aria-expanded') === 'true') {
+        setOpen(false);
+        toggleBtn.focus();
+      }
+    });
+  }
+</script>

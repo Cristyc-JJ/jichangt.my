@@ -1,0 +1,45 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { SITE_CONFIG } from '@data/site';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '隐私政策', href: '/privacy/' },
+];
+---
+
+<BaseLayout
+  title="隐私政策"
+  description="机场梯（jichangt.my）隐私政策：静态站点不主动收集个人敏感信息，站内搜索在浏览器本地执行。"
+  canonicalPath="/privacy/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container container--narrow">
+      <Breadcrumb items={breadcrumbs} />
+      <div class="chapter-head">
+        <div>
+          <p class="chapter-head__kicker">PRIVACY POLICY</p>
+          <h1 class="chapter-head__title">隐私政策</h1>
+        </div>
+      </div>
+
+      <div class="prose">
+        <p>最近更新日期：{SITE_CONFIG.updatedAt}</p>
+        <h2>1. 信息收集范围</h2>
+        <p>
+          机场梯（<code>{SITE_CONFIG.domain}</code>）为纯静态生成网站（Astro SSG），不提供账号注册，不要求读者提交姓名、手机号或支付信息。
+        </p>
+        <h2>2. 站内搜索与本地脚本</h2>
+        <p>
+          本站提供的站内搜索功能直接加载静态生成的索引文件并在您的浏览器本地完成匹配，不会将您的检索记录上传至第三方追踪服务器。
+        </p>
+        <h2>3. 外部链接</h2>
+        <p>
+          文章中如提及开源客户端项目或第三方站点，其隐私实践由对应站点独立负责，请在访问外部页面时自行核验。
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,502 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { AIRPORT_BRANDS, type AirportBrand } from '@data/brands/index';
+import { getBrandOrderedPlans } from '@data/plans/index';
+
+export function getStaticPaths() {
+  return AIRPORT_BRANDS.map((brand) => ({
+    params: { slug: brand.slug },
+    props: { brand },
+  }));
+}
+
+interface Props {
+  brand: AirportBrand;
+}
+
+const { brand } = Astro.props;
+const plans = getBrandOrderedPlans(brand);
+const allArticles = await getCollection('articles');
+const relatedPosts = allArticles.filter((a) => brand.relatedArticles.includes(a.id));
+const allDossiers = await getCollection('brandDossiers');
+const dossierEntry = allDossiers.find((d) => d.data.brandSlug === brand.slug);
+const renderedDossier = dossierEntry ? await render(dossierEntry) : null;
+const DossierContent = renderedDossier?.Content;
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '品牌档案', href: '/brands/' },
+  { name: `${brand.name}（${brand.englishName}）`, href: `/brands/${brand.slug}/` },
+];
+---
+
+<BaseLayout
+  title={`${brand.name}（${brand.englishName}）机场档案、套餐价格与线路资料`}
+  description={`${brand.name}（${brand.englishName}）独立品牌档案：${brand.lineType}，${brand.startingPriceLabel}，${brand.startingTrafficLabel}，附完整套餐价格、协议支持、客户端说明与注册入口。`}
+  canonicalPath={`/brands/${brand.slug}/`}
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section brand-detail-page">
+    <div class="container">
+      <Breadcrumb items={breadcrumbs} />
+
+      <div class="bd-layout">
+        <!-- Wide Editorial Dossier Content (No traditional right sidebar) -->
+        <div class="bd-main">
+          <!-- 1, 2, 3, 14, 15: Logo, Name, Position, Intro, CTA, Updated Date -->
+          <header class="bd-hero">
+            <div class="bd-hero__identity">
+              <div class="bd-hero__logo">
+                <img src={brand.logo} alt={`${brand.name}（${brand.englishName}）品牌 Logo`} width="84" height="84" loading="eager" />
+              </div>
+              <div>
+                <div class="bd-hero__badges">
+                  <span class:list={['seal-mark', brand.rank === 1 && 'seal-mark--solid']}>{brand.tierLabel}</span>
+                  <span class="seal-mark seal-mark--ink">{brand.lineCategory}</span>
+                </div>
+                <h1 class="bd-hero__title">
+                  {brand.name} <span class="bd-hero__en">{brand.englishName}</span>
+                </h1>
+                <p class="bd-hero__pos">{brand.position}</p>
+              </div>
+            </div>
+
+            <div class="bd-hero__cta">
+              <a href={brand.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn--cinnabar">
+                前往 {brand.name} 注册入口 ↗
+              </a>
+              <span class="bd-hero__date num">资料更新时间：{brand.lastVerified}</span>
+            </div>
+          </header>
+
+          <!-- Brand Summary -->
+          <section class="bd-block">
+            <h2>品牌介绍与定位</h2>
+            <p class="bd-prose">{brand.description}</p>
+            <p class="bd-status-note">状态说明：{brand.dataStatus}</p>
+          </section>
+
+          <!-- 4, 5, 6, 7, 8: Architecture, Regions, Protocols, Multiplier, Devices -->
+          <section class="bd-block">
+            <h2>线路架构与核心参数</h2>
+            <p class="bd-prose">{brand.architectureDetail}</p>
+            <dl class="bd-specs">
+              <div><dt>线路架构</dt><dd>{brand.lineType}</dd></div>
+              <div><dt>参考节点</dt><dd class="num">{brand.nodeCount}</dd></div>
+              <div><dt>节点地区</dt><dd>{brand.regions.join('、')}</dd></div>
+              <div><dt>协议支持</dt><dd>{brand.protocols.join(' / ')}</dd></div>
+              <div><dt>流量倍率</dt><dd class="num">{brand.trafficMultiplier}</dd></div>
+              <div><dt>设备支持</dt><dd>{brand.deviceSupport}</dd></div>
+            </dl>
+          </section>
+
+          <!-- 9: Complete Plan Pricing Table (Only existing plans, exact order) -->
+          <section class="bd-block" id="plans">
+            <h2>完整套餐价格表</h2>
+            <div class="bd-table-wrap">
+              <table class="bd-table">
+                <thead>
+                  <tr>
+                    <th>套餐名称</th>
+                    <th>计费周期</th>
+                    <th>参考价格</th>
+                    <th>流量资料</th>
+                    <th>备注说明</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {plans.map((p) => (
+                    <tr>
+                      <td><strong>{p.name}</strong></td>
+                      <td><span class="seal-mark seal-mark--ink">{p.billingCycle}</span></td>
+                      <td class="num bd-price">{p.priceLabel}</td>
+                      <td>{p.traffic}</td>
+                      <td>{p.note ?? '以官网当前结账页为准'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 10: Coupon Info -->
+          <section class="bd-block bd-coupon-box">
+            <h2>参考优惠信息</h2>
+            <div class="bd-coupon-row">
+              <div>
+                <p class="bd-coupon-code">参考优惠码：<code>{brand.couponCode}</code></p>
+                <p class="bd-coupon-note">{brand.couponNote}</p>
+              </div>
+              <a href={brand.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn--ink">
+                前往官网核验注册 ↗
+              </a>
+            </div>
+          </section>
+
+          <!-- Deep Editorial Brand Dossier (Independent Markdown) -->
+          {DossierContent && (
+            <section class="bd-block bd-dossier-prose">
+              <h2>{brand.name} 深度档案解析</h2>
+              <div class="prose">
+                <DossierContent />
+              </div>
+            </section>
+          )}
+
+          <!-- 11: Client Usage Notes -->
+          <section class="bd-block">
+            <h2>客户端使用说明</h2>
+            <ul class="bd-list">
+              {brand.clientNotes.map((note) => (
+                <li>{note}</li>
+              ))}
+            </ul>
+          </section>
+
+          <!-- 12: Brand FAQs -->
+          <section class="bd-block">
+            <h2>{brand.name} 常见问题</h2>
+            <div class="bd-faqs">
+              {brand.faqs.map((faq) => (
+                <div class="bd-faq">
+                  <h3>{faq.q}</h3>
+                  <p>{faq.a}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <!-- 13: Related Tutorials -->
+          {relatedPosts.length > 0 && (
+            <section class="bd-block">
+              <h2>相关客户端与技术教程</h2>
+              <ul class="bd-related">
+                {relatedPosts.map((post) => (
+                  <li>
+                    <a href={`/articles/${post.id}/`}>
+                      <span class="seal-mark seal-mark--ink">{post.data.category}</span>
+                      <span>{post.data.title}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <!-- All 12 Brands Switcher -->
+          <section class="bd-block bd-switcher">
+            <h2>切换查看其他品牌档案</h2>
+            <div class="bd-switcher__grid">
+              {AIRPORT_BRANDS.map((other) => (
+                <a
+                  href={`/brands/${other.slug}/`}
+                  class:list={['bd-switcher__item', other.slug === brand.slug && 'is-current']}
+                >
+                  <img src={other.logo} alt={`${other.name} Logo`} width="20" height="20" loading="lazy" />
+                  <span>{other.name}</span>
+                </a>
+              ))}
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .btn--cinnabar {
+    background: var(--cinnabar);
+    color: var(--paper-white);
+    border-color: var(--cinnabar);
+  }
+  .btn--cinnabar:hover {
+    background: var(--cinnabar-deep);
+    border-color: var(--cinnabar-deep);
+  }
+
+  .bd-layout {
+    max-width: 1120px;
+    margin-inline: auto;
+  }
+
+  .bd-hero {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1.25rem;
+    padding: 1.5rem;
+    background: var(--paper-pure);
+    border: 1px solid var(--line-ink-strong);
+    border-top: 3px solid var(--cinnabar);
+    margin-bottom: 1.6rem;
+  }
+
+  .bd-hero__identity {
+    display: flex;
+    align-items: flex-start;
+    gap: 1.1rem;
+    flex: 1;
+    min-width: 240px;
+  }
+
+  .bd-hero__logo {
+    width: 84px;
+    height: 84px;
+    flex-shrink: 0;
+    background: #ffffff;
+    border: 1px solid var(--line-ink);
+    border-radius: 6px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .bd-hero__logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .bd-hero__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .bd-hero__title {
+    font-size: clamp(1.55rem, 2.5vw, 2.1rem);
+  }
+
+  .bd-hero__en {
+    font-family: var(--font-num);
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--pine-gray);
+  }
+
+  .bd-hero__pos {
+    font-size: 0.9rem;
+    color: var(--ink-mid);
+    margin-top: 0.3rem;
+  }
+
+  .bd-hero__cta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+  }
+
+  .bd-hero__date {
+    font-size: 0.76rem;
+    color: var(--pine-gray);
+  }
+
+  .bd-block {
+    background: var(--paper-pure);
+    border: 1px solid var(--line-ink);
+    padding: 1.4rem 1.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .bd-block h2 {
+    font-size: 1.18rem;
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--line-ink);
+  }
+
+  .bd-prose {
+    font-size: 0.94rem;
+    color: var(--ink-mid);
+    margin-bottom: 0.75rem;
+  }
+
+  .bd-status-note {
+    font-size: 0.8rem;
+    color: var(--pine-gray);
+  }
+
+  .bd-specs {
+    margin: 1rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1.25rem;
+    padding: 1rem;
+    background: var(--paper-mist);
+  }
+
+  .bd-specs div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .bd-specs dt {
+    font-size: 0.75rem;
+    color: var(--pine-gray);
+  }
+
+  .bd-specs dd {
+    margin: 0;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink-deep);
+  }
+
+  .bd-table-wrap {
+    overflow-x: auto;
+  }
+
+  .bd-table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+  }
+
+  .bd-table th,
+  .bd-table td {
+    padding: 0.78rem 0.75rem;
+    border-bottom: 1px solid var(--line-ink);
+    text-align: left;
+  }
+
+  .bd-table th {
+    background: var(--paper-mist);
+    font-family: var(--font-serif);
+    border-bottom: 1.5px solid var(--ink-deep);
+  }
+
+  .bd-price {
+    font-weight: 700;
+    color: var(--cinnabar);
+    white-space: nowrap;
+  }
+
+  .bd-coupon-box {
+    border-left: 3px solid var(--warm-gold);
+  }
+
+  .bd-coupon-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .bd-coupon-code {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+  }
+
+  .bd-coupon-code code {
+    font-family: var(--font-mono);
+    background: var(--paper-mist);
+    border: 1px dashed var(--warm-gold);
+    padding: 0.15rem 0.55rem;
+    font-size: 1rem;
+    color: var(--cinnabar);
+  }
+
+  .bd-coupon-note {
+    font-size: 0.82rem;
+    color: var(--pine-gray);
+  }
+
+  .bd-list {
+    margin: 0;
+    padding-left: 1.25rem;
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--ink-mid);
+  }
+
+  .bd-faqs {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .bd-faq h3 {
+    font-size: 0.98rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .bd-faq p {
+    font-size: 0.88rem;
+    color: var(--ink-mid);
+  }
+
+  .bd-related {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .bd-related a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 0.9rem;
+    color: var(--ink-deep);
+  }
+
+  .bd-related a:hover {
+    color: var(--cinnabar);
+  }
+
+  .bd-switcher__grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .bd-switcher__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    padding: 0.35rem 0.65rem;
+    background: var(--paper-white);
+    border: 1px solid var(--line-ink);
+    font-size: 0.82rem;
+  }
+
+  .bd-switcher__item.is-current,
+  .bd-switcher__item:hover {
+    border-color: var(--cinnabar);
+    color: var(--cinnabar);
+  }
+
+  .bd-switcher__item img {
+    width: 18px;
+    height: 18px;
+    object-fit: contain;
+  }
+
+  @media (max-width: 1024px) {
+    .bd-layout {
+      grid-template-columns: 1fr;
+    }
+    .bd-hero__cta {
+      align-items: flex-start;
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .bd-specs {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

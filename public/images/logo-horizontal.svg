@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 56" width="250" height="56" role="img" aria-label="机场梯 JICHANG TI">
+  <!-- Vermilion Seal Emblem -->
+  <g transform="translate(2, 6)">
+    <rect x="0" y="0" width="44" height="44" rx="6" fill="#A83232"/>
+    <rect x="3.5" y="3.5" width="37" height="37" rx="4" fill="none" stroke="#F8F8F5" stroke-width="1.2" stroke-opacity="0.72"/>
+    <path d="M12 34V14M22 34V12M32 34V18" stroke="#F8F8F5" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M12 20H32M12 27H32M16 13H26" stroke="#F8F8F5" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="32" cy="13" r="2.8" fill="#F8F8F5"/>
+  </g>
+  <!-- Ink Hairline -->
+  <line x1="57" y1="12" x2="57" y2="44" stroke="#D7D8D3" stroke-width="1.2"/>
+  <!-- Typography -->
+  <text x="68" y="29" fill="#252724" font-family="'Songti SC', 'Noto Serif SC', 'STSong', Georgia, serif" font-size="22" font-weight="700" letter-spacing="4">机场梯</text>
+  <text x="69" y="44" fill="#8D918D" font-family="'Segoe UI', -apple-system, sans-serif" font-size="9.8" font-weight="600" letter-spacing="2.8">JICHANG TI</text>
+</svg>

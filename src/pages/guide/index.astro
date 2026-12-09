@@ -1,0 +1,89 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { SITE_CONFIG } from '@data/site';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '编辑原则与使用说明', href: '/guide/' },
+];
+---
+
+<BaseLayout
+  title="内容编辑原则、资料来源说明与使用指南"
+  description="机场梯（jichangt.my）内容编辑原则、12家品牌资料来源分类、评测方法说明、数据更新机制、使用说明与版权声明。"
+  canonicalPath="/guide/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container container--narrow">
+      <Breadcrumb items={breadcrumbs} />
+      <div class="chapter-head">
+        <div>
+          <p class="chapter-head__kicker">EDITORIAL TRUST &amp; METHODOLOGY</p>
+          <h1 class="chapter-head__title">内容编辑原则、资料来源与使用说明</h1>
+          <p class="chapter-head__desc">
+            公开说明机场梯（JICHANG TI）的资料分级标准、品牌建档方法、数据核验机制与版权归属。
+          </p>
+        </div>
+      </div>
+
+      <div class="prose">
+        <h2 id="editorial-policy">一、内容编辑原则</h2>
+        <ul>
+          <li><strong>客观与可核验</strong>：所有机场品牌价格、流量与协议信息统一由数据库层维护，不将年付折算价冒充月付，不虚构测速数字与用户评价。</li>
+          <li><strong>信息透明分级</strong>：对尚未核实的字段（如运营年份、特定时段客服响应、具体退款细则等）明确标注「该项资料暂未核实，以品牌当前实际页面为准」。</li>
+          <li><strong>技术准确易懂</strong>：客户端教程与网络百科兼顾普通读者可读性与工程概念准确性，不以营销词汇替代底层原理解释。</li>
+        </ul>
+
+        <h2 id="data-sources">二、资料来源分类说明</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>资料类别</th>
+              <th>说明</th>
+              <th>呈现方式</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>项目核定品牌资料</strong></td>
+              <td>由本项目建立的 12 家品牌基础档案、徽标与注册入口</td>
+              <td>统一录入 <code>src/data/brands/index.ts</code></td>
+            </tr>
+            <tr>
+              <td><strong>实际核验信息</strong></td>
+              <td>经实际访问验证 HTTPS 可用性、公开页面参数或软件规范的内容</td>
+              <td>标注核验日期（如 {SITE_CONFIG.updatedAt}）</td>
+            </tr>
+            <tr>
+              <td><strong>尚未核实信息</strong></td>
+              <td>未获得公开或实测依据的细项参数</td>
+              <td>明确标注「暂未核实，以官网实时页面为准」</td>
+            </tr>
+            <tr>
+              <td><strong>解释性技术内容</strong></td>
+              <td>代理协议、线路架构、DNS/TUN 原理与通用排错流程</td>
+              <td>注明适用版本与通用边界</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2 id="methodology">三、机场评测与对比方法</h2>
+        <p>
+          机场梯从线路架构（IPLC / IEPL / BGP 中转）、计费周期（月付 / 年付 / 不限时）、流量倍率、协议兼容性与客户端上手难度五个维度帮助读者横向比较。我们不伪造所谓「100% 在线率」或「万能解锁承诺」，详细方法请参阅 <a href="/recommend/2026-airport-ranking/">2026 机场推荐排行榜指南</a> 与 <a href="/guide/how-to-choose-airport/">机场选购全面比较</a>。
+        </p>
+
+        <h2 id="updates">四、数据更新说明与用户反馈</h2>
+        <p>
+          全站文章与品牌档案均标注「更新时间」与「资料核验时间」。如发现某品牌套餐价格、优惠码条件或客户端版本发生变动，欢迎致信 <a href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a> 反馈核正。
+        </p>
+
+        <h2 id="usage">五、使用说明与版权声明</h2>
+        <p>
+          本站所载客户端配置指南、网络技术知识与故障排查步骤仅供合法合规的网络技术学习与信息检索参考。站内原创文字、图表与站点视觉结构版权归 <strong>{SITE_CONFIG.fullTitle}</strong>（<code>{SITE_CONFIG.domain}</code>）所有，未经书面授权不得批量搬运或洗稿转载。
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,265 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { CLIENT_PROFILES } from '@data/clients/index';
+
+const clientArticles = (await getCollection('articles')).filter(
+  (a) => a.data.category === '客户端教程'
+);
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '客户端教程', href: '/clients/' },
+];
+---
+
+<BaseLayout
+  title="器用 · 全平台客户端教程"
+  description="左侧章节导航、右侧实操正文的客户端教程中心：覆盖 Clash Verge Rev、Mihomo、Shadowrocket、Clash Meta 及 Windows / macOS / Android / iOS。"
+  canonicalPath="/clients/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumb items={breadcrumbs} />
+      <div class="chapter-head">
+        <div>
+          <p class="chapter-head__kicker">CLIENT DOCUMENTATION</p>
+          <h1 class="chapter-head__title">器用 · 全平台客户端指南</h1>
+          <p class="chapter-head__desc">
+            采用左侧章节索引、右侧实操正文的文档式结构，快速定位桌面端与移动端核心代理客户端及内核配置要点。
+          </p>
+        </div>
+      </div>
+
+      <!-- Left Sticky Chapter Nav + Right Tutorial Body -->
+      <div class="doc-layout">
+        <aside class="doc-sidebar" aria-label="客户端章节目录">
+          <p class="doc-sidebar__title">章节目录</p>
+          <ol class="doc-sidebar__list">
+            {CLIENT_PROFILES.map((client, idx) => (
+              <li>
+                <a href={`#${client.id}`}>
+                  <span class="num">0{idx + 1}</span>
+                  <span>{client.name}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+
+          <div class="doc-sidebar__articles">
+            <p class="doc-sidebar__sub">完整长文教程</p>
+            <ul>
+              {clientArticles.map((art) => (
+                <li>
+                  <a href={`/articles/${art.id}/`}>{art.data.title}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+
+        <div class="doc-content">
+          {CLIENT_PROFILES.map((client, idx) => (
+            <article class="doc-chapter" id={client.id}>
+              <div class="doc-chapter__meta">
+                <span class="num">CHAPTER 0{idx + 1}</span>
+                <span class="seal-mark seal-mark--ink">{client.category}</span>
+                <span class="doc-chapter__kernel">内核：{client.kernel}</span>
+              </div>
+              <h2>{client.name}</h2>
+              <p class="doc-chapter__summary">{client.summary}</p>
+              <div class="doc-chapter__platforms">
+                <span>适用环境：</span>
+                {client.platforms.map((pf) => (
+                  <code>{pf}</code>
+                ))}
+              </div>
+              <ol class="doc-chapter__steps">
+                {client.keySteps.map((step) => (
+                  <li>{step}</li>
+                ))}
+              </ol>
+              <a href={client.href} class="doc-chapter__link">查看完整图文配置指南 →</a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .doc-layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 2.6rem;
+    align-items: start;
+  }
+
+  .doc-sidebar {
+    position: sticky;
+    top: calc(var(--header-height) + 1.5rem);
+    border-right: 1px solid var(--line-ink);
+    padding-right: 1.5rem;
+  }
+
+  .doc-sidebar__title {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 0.96rem;
+    padding-bottom: 0.6rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1.5px solid var(--ink-deep);
+  }
+
+  .doc-sidebar__list {
+    list-style: none;
+    margin: 0 0 1.6rem;
+    padding: 0;
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .doc-sidebar__list a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.38rem 0.5rem;
+    font-size: 0.88rem;
+    color: var(--ink-mid);
+  }
+
+  .doc-sidebar__list a:hover {
+    background: var(--paper-mist);
+    color: var(--cinnabar);
+  }
+
+  .doc-sidebar__list .num {
+    font-size: 0.74rem;
+    color: var(--cinnabar);
+  }
+
+  .doc-sidebar__sub {
+    font-family: var(--font-serif);
+    font-size: 0.88rem;
+    font-weight: 700;
+    margin-bottom: 0.55rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line-ink);
+  }
+
+  .doc-sidebar__articles ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+
+  .doc-sidebar__articles a {
+    font-size: 0.82rem;
+    color: var(--ink-mid);
+    line-height: 1.5;
+    display: block;
+  }
+
+  .doc-sidebar__articles a:hover {
+    color: var(--cinnabar);
+  }
+
+  .doc-content {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .doc-chapter {
+    padding-bottom: 2.2rem;
+    margin-bottom: 2.2rem;
+    border-bottom: 1px solid var(--line-ink);
+    scroll-margin-top: calc(var(--header-height) + 1.5rem);
+  }
+
+  .doc-chapter:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+  }
+
+  .doc-chapter__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 0.65rem;
+    font-size: 0.78rem;
+    color: var(--pine-gray);
+  }
+
+  .doc-chapter__meta .num {
+    color: var(--cinnabar);
+    font-weight: 700;
+  }
+
+  .doc-chapter h2 {
+    font-size: 1.42rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .doc-chapter__summary {
+    font-size: 0.95rem;
+    color: var(--ink-mid);
+    margin-bottom: 0.9rem;
+  }
+
+  .doc-chapter__platforms {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+    color: var(--pine-gray);
+    margin-bottom: 1rem;
+  }
+
+  .doc-chapter__platforms code {
+    font-family: var(--font-mono);
+    background: var(--paper-mist);
+    color: var(--ink-deep);
+    padding: 0.14rem 0.48rem;
+    border: 1px solid var(--line-ink);
+  }
+
+  .doc-chapter__steps {
+    margin: 0 0 1.1rem;
+    padding: 0.95rem 1.15rem 0.95rem 2.2rem;
+    background: var(--paper-pure);
+    border-left: 2px solid var(--ink-deep);
+    font-size: 0.89rem;
+    color: var(--ink-mid);
+    display: grid;
+    gap: 0.42rem;
+  }
+
+  .doc-chapter__link {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--cinnabar);
+  }
+
+  @media (max-width: 900px) {
+    .doc-layout {
+      grid-template-columns: 1fr;
+    }
+    .doc-sidebar {
+      position: static;
+      border-right: none;
+      padding-right: 0;
+      padding-bottom: 1.4rem;
+      border-bottom: 1px solid var(--line-ink);
+    }
+    .doc-sidebar__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -1,0 +1,49 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { SITE_CONFIG } from '@data/site';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '关于机场梯', href: '/about/' },
+];
+---
+
+<BaseLayout
+  title="关于机场梯"
+  description="了解机场梯（JICHANG TI）的品牌定位、东方水墨科技视觉体系、独立编辑准则与联络方式。"
+  canonicalPath="/about/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container container--narrow">
+      <Breadcrumb items={breadcrumbs} />
+      <div class="chapter-head">
+        <div>
+          <p class="chapter-head__kicker">ABOUT JICHANG TI</p>
+          <h1 class="chapter-head__title">关于机场梯（{SITE_CONFIG.englishName}）</h1>
+        </div>
+      </div>
+
+      <div class="prose">
+        <p>
+          <strong>机场梯（JICHANG TI）</strong>的正式域名为 <code>{SITE_CONFIG.domain}</code>，品牌口号为「<strong>{SITE_CONFIG.slogan}</strong>」。本站定位为中国风科技网络知识与机场评测博客，面向关注稳定跨境连接、客户端配置与底层网络知识的读者。
+        </p>
+        <h2>为什么做这样一个站点</h2>
+        <p>
+          中文网络中关于机场推荐、梯子推荐与客户端配置的资料往往高度碎片化，甚至充斥大量模板化复制与无法验证的测速截图。我们希望用专业编辑媒体的结构、东方水墨与数字拓扑结合的原创视觉语言，整理真正可理解、可复现、可长期维护的网络知识体系。
+        </p>
+        <h2>编辑原则</h2>
+        <ul>
+          <li>坚持原创内容与原创视觉，不复制其他博客页面与文案。</li>
+          <li>不虚构机场品牌、套餐价格、测速榜单或用户评价。</li>
+          <li>坚持静态生成（Astro SSG）与轻量前端架构，优先保证阅读速度与移动端体验。</li>
+        </ul>
+        <h2 id="contact">联系我们</h2>
+        <p>
+          如需纠错、技术交流或反馈内容建议，可通过编辑邮箱联络：<a href={`mailto:${SITE_CONFIG.contactEmail}`}>{SITE_CONFIG.contactEmail}</a>。
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

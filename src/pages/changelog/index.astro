@@ -1,0 +1,46 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { SITE_CONFIG } from '@data/site';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '站点更新记录', href: '/changelog/' },
+];
+---
+
+<BaseLayout
+  title="站点更新记录"
+  description="记录机场梯（jichangt.my）从 Phase 01 初始化到 Phase 02 全站国风水墨视觉重构的演进日志。"
+  canonicalPath="/changelog/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container container--narrow">
+      <Breadcrumb items={breadcrumbs} />
+      <div class="chapter-head">
+        <div>
+          <p class="chapter-head__kicker">CHANGELOG</p>
+          <h1 class="chapter-head__title">站点更新记录</h1>
+        </div>
+      </div>
+
+      <div class="prose">
+        <h2>{SITE_CONFIG.updatedAt} · Phase 02 全站国风水墨视觉重构与首屏动态升级</h2>
+        <ul>
+          <li>全面切换至「东方水墨 · 山河网络志」Site DNA（宣纸白 <code>#F8F8F5</code>、淡墨灰 <code>#D7D8D3</code>、松烟灰 <code>#8D918D</code>、浓墨黑 <code>#252724</code>、朱砂红 <code>#A83232</code>、极淡暖金 <code>#B69A63</code>）及三字体体系。</li>
+          <li>彻底删除旧版左右分栏 Hero 与大型搜索框，重建全宽动态水墨山河首屏（16:9 AVIF/WebP 传统山水 + 多层视差 + 流动云雾 + 远空飞鸟 + 朱砂落印）。</li>
+          <li>重构通透顶部导航与独立全屏搜索浮层（<code>Ctrl+K</code>），并升级为淡墨三栏页脚。</li>
+          <li>重构首页全部 11 大异构编辑模块及全站 7 类独立子页面模板。</li>
+          <li>建立可扩展机场数据架构：<code>src/data/brands/</code>、<code>src/data/plans/</code>、<code>src/data/routes/</code>、<code>src/data/clients/</code>。</li>
+        </ul>
+
+        <h2>{SITE_CONFIG.updatedAt} · Phase 01 项目初始化</h2>
+        <ul>
+          <li>完成 Astro + TypeScript + Markdown + Content Collections 静态工程初始化与 SEO 基础设施搭建。</li>
+          <li>发布 6 篇原创网络技术与客户端配置基础文章。</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

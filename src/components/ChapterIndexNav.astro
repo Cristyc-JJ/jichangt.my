@@ -1,0 +1,280 @@
+---
+/**
+ * ChapterIndexNav.astro — 贯穿全站的左侧窄版卷目索引栏
+ * 桌面端 (>=1280px)：从 Header 下方直达页面底部的全高左侧索引轨，贯穿首页及全部子页面。
+ * 首页自动锚点滚动高亮；子页面自动高亮对应栏目路由。
+ * 移动端 (<1280px)：自动转为顶部吸顶横向索引条。
+ */
+const currentPath = Astro.url.pathname;
+const isHome = currentPath === '/';
+
+const chapters = [
+  { num: '01', label: '机场推荐', homeHref: '#flagship', siteHref: '/recommendations/', id: 'flagship', match: '/recommendations/' },
+  { num: '02', label: '机场排行榜', homeHref: '#rankings', siteHref: '/#rankings', id: 'rankings', match: '' },
+  { num: '03', label: '品牌档案', homeHref: '#brand-gallery', siteHref: '/brands/', id: 'brand-gallery', match: '/brands/' },
+  { num: '04', label: '套餐对比', homeHref: '#plan-compare', siteHref: '/compare/', id: 'plan-compare', match: '/compare/' },
+  { num: '05', label: '选购专题', homeHref: '#topics', siteHref: '/recommendations/#iplc', id: 'topics', match: '' },
+  { num: '06', label: '客户端教程', homeHref: '#auxiliary', siteHref: '/clients/', id: 'auxiliary', match: '/clients/' },
+  { num: '07', label: '网络百科', homeHref: '#latest', siteHref: '/network/', id: 'latest', match: '/network/' },
+  { num: '08', label: '故障排查', homeHref: '/troubleshooting/', siteHref: '/troubleshooting/', id: 'troubleshooting', match: '/troubleshooting/' },
+];
+---
+
+<aside class="global-index" aria-label="全站卷目索引栏" data-chapter-nav data-is-home={String(isHome)} data-pagefind-ignore>
+  <div class="global-index__inner">
+    <p class="global-index__title">
+      <span class="global-index__seal">卷目</span>
+      <span>全站索引</span>
+    </p>
+
+    <ol class="global-index__list">
+      {chapters.map((ch, idx) => {
+        const href = isHome ? ch.homeHref : ch.siteHref;
+        const routeActive = !isHome && ch.match && (currentPath === ch.match || currentPath.startsWith(ch.match));
+        const active = isHome ? idx === 0 : Boolean(routeActive);
+        return (
+          <li>
+            <a
+              href={href}
+              class:list={['global-index__link', active && 'is-active']}
+              data-chapter-link={ch.id}
+            >
+              <span class="global-index__num num">{ch.num}</span>
+              <span class="global-index__label">{ch.label}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+
+    <div class="global-index__foot">
+      <a href="/brands/edgenova/" class="global-index__flagship">
+        <span class="seal-mark seal-mark--solid">主推</span>
+        <span>边缘节点</span>
+      </a>
+      <p class="global-index__motto">山海有路<br />连接有度</p>
+    </div>
+  </div>
+</aside>
+
+<style>
+  .global-index {
+    position: fixed;
+    top: var(--header-height);
+    left: 0;
+    bottom: 0;
+    width: var(--index-rail-width, 156px);
+    z-index: 75;
+    background: rgba(248, 248, 245, 0.86);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-right: 1px solid var(--line-ink);
+  }
+
+  .global-index__inner {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem 0.75rem 1.4rem 1rem;
+    overflow-y: auto;
+  }
+
+  .global-index__title {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-serif);
+    font-size: 0.76rem;
+    letter-spacing: 0.16em;
+    color: var(--pine-gray);
+    margin-bottom: 1.15rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--line-ink);
+  }
+
+  .global-index__seal {
+    padding: 0.08rem 0.3rem;
+    border: 1px solid var(--cinnabar);
+    color: var(--cinnabar);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .global-index__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid var(--line-ink);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .global-index__link {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding: 0.48rem 0.45rem 0.48rem 0.8rem;
+    font-size: 0.83rem;
+    color: var(--ink-mid);
+    transition: color var(--dur-fast) var(--ease-ink), background var(--dur-fast) var(--ease-ink);
+  }
+
+  .global-index__link::before {
+    content: "";
+    position: absolute;
+    left: -1.5px;
+    top: 0.42rem;
+    bottom: 0.42rem;
+    width: 2px;
+    background: var(--cinnabar);
+    transform: scaleY(0);
+    transition: transform var(--dur-fast) var(--ease-ink);
+  }
+
+  .global-index__link:hover,
+  .global-index__link.is-active {
+    color: var(--ink-deep);
+    font-weight: 600;
+    background: rgba(241, 241, 236, 0.7);
+  }
+
+  .global-index__link.is-active::before {
+    transform: scaleY(1);
+  }
+
+  .global-index__num {
+    font-size: 0.7rem;
+    color: var(--pine-gray);
+  }
+
+  .global-index__link.is-active .global-index__num {
+    color: var(--cinnabar);
+    font-weight: 700;
+  }
+
+  .global-index__foot {
+    margin-top: auto;
+    padding-top: 1.2rem;
+    border-top: 1px dashed var(--line-ink);
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+  }
+
+  .global-index__flagship {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-serif);
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--ink-deep);
+  }
+
+  .global-index__flagship:hover {
+    color: var(--cinnabar);
+  }
+
+  .global-index__motto {
+    font-family: var(--font-serif);
+    font-size: 0.72rem;
+    line-height: 1.55;
+    letter-spacing: 0.16em;
+    color: var(--pine-gray);
+  }
+
+  /* Tablet / Mobile (< 1280px): Compact horizontal sticky bar directly below Header */
+  @media (max-width: 1279px) {
+    .global-index {
+      position: sticky;
+      top: var(--header-height);
+      margin-top: var(--header-height);
+      bottom: auto;
+      width: 100%;
+      height: auto;
+      border-right: none;
+      border-bottom: 1px solid var(--line-ink);
+      z-index: 65;
+    }
+
+    .global-index__inner {
+      flex-direction: row;
+      align-items: center;
+      padding: 0.4rem 0.75rem;
+      overflow: visible;
+    }
+
+    .global-index__title,
+    .global-index__foot {
+      display: none;
+    }
+
+    .global-index__list {
+      flex-direction: row;
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-left: none;
+      gap: 0.2rem;
+      scrollbar-width: none;
+    }
+
+    .global-index__list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .global-index__link {
+      flex-shrink: 0;
+      padding: 0.35rem 0.62rem;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    .global-index__link::before {
+      left: 0.62rem;
+      right: 0.62rem;
+      top: auto;
+      bottom: 0;
+      width: auto;
+      height: 2px;
+      transform: scaleX(0);
+    }
+
+    .global-index__link.is-active::before {
+      transform: scaleX(1);
+    }
+  }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-chapter-nav]');
+  const isHome = nav?.dataset.isHome === 'true';
+  const links = document.querySelectorAll<HTMLAnchorElement>('[data-chapter-link]');
+
+  if (isHome && links.length > 0 && 'IntersectionObserver' in window) {
+    const ids = [...links].map((l) => l.dataset.chapterLink!).filter(Boolean);
+    const sections = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => Boolean(el));
+
+    const setActive = (id: string) => {
+      links.forEach((l) => l.classList.toggle('is-active', l.dataset.chapterLink === id));
+      document.dispatchEvent(new CustomEvent('jct:active-section', { detail: id }));
+    };
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]?.target.id) {
+          setActive(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-22% 0px -62% 0px', threshold: 0.01 }
+    );
+
+    sections.forEach((sec) => observer.observe(sec));
+  }
+</script>

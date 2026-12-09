@@ -1,0 +1,23 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="页面未找到 (404)"
+  description="您访问的页面不存在或已迁移，请返回机场梯首页或使用站内搜索。"
+  canonicalPath="/404/"
+>
+  <section class="section">
+    <div class="container container--narrow" style="text-align: center; padding-block: 3rem;">
+      <span class="seal-mark seal-mark--solid" style="margin-bottom: 1rem;">404 · 雾锁山路</span>
+      <h1 style="font-size: var(--text-3xl); margin-bottom: 0.9rem;">此路径暂未连通</h1>
+      <p style="color: var(--ink-mid); margin-bottom: 1.8rem;">
+        您访问的页面可能不存在或已调整路径。您可以返回首页，或使用站内检索查找相关教程与技术文档。
+      </p>
+      <div style="display: flex; justify-content: center; gap: 0.85rem; flex-wrap: wrap;">
+        <a href="/" class="btn btn--ink">返回首页</a>
+        <a href="/search/" class="btn btn--outline">站内搜索</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,223 @@
+---
+/**
+ * NetworkTopologyMap.astro — 模块五「脉络 · 网络连接图谱」
+ * 视觉灵感融合参考图二：水墨山石轮廓、留白云带与轻盈星图式网络节点连线
+ * 仅用于网络原理示意，严禁伪装为真实测速结果
+ */
+import { TOPOLOGY_CONCEPTS } from '@data/routes/index';
+---
+
+<div class="topo-wrap" data-ink-reveal>
+  <div class="topo-canvas">
+    <div class="topo-canvas__head">
+      <span class="seal-mark">原理图谱</span>
+      <span class="topo-canvas__disclaimer">说明：本图为网络架构与数据流向原理示意图，非实时节点测速结果。</span>
+    </div>
+
+    <!-- Original Ink-Mountain + Constellation Node Topology SVG -->
+    <svg
+      class="topo-svg"
+      viewBox="0 0 1120 340"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      aria-label="网络连接山河拓扑示意图：从终端 TUN、DNS、路由规则、代理协议、跨境线路到落地节点"
+    >
+      <defs>
+        <linearGradient id="tp-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FCFBF8" />
+          <stop offset="100%" stop-color="#F1F1EC" />
+        </linearGradient>
+        <linearGradient id="tp-mtn-a" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#8D918D" stop-opacity="0.28" />
+          <stop offset="100%" stop-color="#F1F1EC" stop-opacity="0.02" />
+        </linearGradient>
+        <linearGradient id="tp-mtn-b" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#252724" stop-opacity="0.46" />
+          <stop offset="100%" stop-color="#252724" stop-opacity="0.06" />
+        </linearGradient>
+      </defs>
+
+      <rect width="1120" height="340" fill="url(#tp-sky)" />
+
+      <!-- Distant misty ink mountains -->
+      <path d="M0 245 Q160 155 340 215 T700 170 T1120 210 L1120 340 L0 340 Z" fill="url(#tp-mtn-a)" />
+      <!-- Near textured ink peaks -->
+      <path d="M-20 305 Q120 225 270 278 T620 248 T950 205 L1140 280 L1140 340 L-20 340 Z" fill="url(#tp-mtn-b)" />
+
+      <!-- Cloud mist ribbons -->
+      <ellipse cx="320" cy="260" rx="220" ry="22" fill="#F8F8F5" fill-opacity="0.78" />
+      <ellipse cx="780" cy="276" rx="250" ry="24" fill="#F8F8F5" fill-opacity="0.72" />
+
+      <!-- Constellation-like network route lines (inspired by Ref Image 2) -->
+      <path
+        d="M96 196 L276 124 L466 168 L658 106 L848 158 L1024 96"
+        stroke="#252724"
+        stroke-opacity="0.48"
+        stroke-width="1.5"
+        stroke-dasharray="5 5"
+      />
+      <path
+        d="M276 124 C365 76 540 76 658 106"
+        stroke="#B69A63"
+        stroke-opacity="0.75"
+        stroke-width="1.3"
+      />
+      <path
+        d="M658 106 C760 72 910 68 1024 96"
+        stroke="#A83232"
+        stroke-opacity="0.55"
+        stroke-width="1.3"
+      />
+
+      <!-- 6 Topology Nodes -->
+      {[
+        { x: 96, y: 196, num: '01', label: 'TUN 虚拟网卡', sub: '本地流量接管' },
+        { x: 276, y: 124, num: '02', label: 'DNS 解析', sub: 'Fake-IP / DoH' },
+        { x: 466, y: 168, num: '03', label: '路由规则', sub: '国内外分流' },
+        { x: 658, y: 106, num: '04', label: '代理协议', sub: 'SS / VLESS / Hy2' },
+        { x: 848, y: 158, num: '05', label: '跨境线路', sub: 'BGP / IEPL 专线' },
+        { x: 1024, y: 96, num: '06', label: '落地与延迟', sub: '出口地域 / 抖动' },
+      ].map((n, idx) => (
+        <g>
+          <circle cx={n.x} cy={n.y} r="15" fill="#F8F8F5" stroke={idx === 4 ? '#A83232' : '#252724'} stroke-width="1.5" />
+          <circle cx={n.x} cy={n.y} r="4.5" fill={idx === 4 ? '#A83232' : '#252724'} />
+          <text x={n.x} y={n.y - 24} text-anchor="middle" fill="#8D918D" font-family="'Segoe UI', sans-serif" font-size="11" font-weight="600">
+            {n.num}
+          </text>
+          <text x={n.x} y={n.y + 34} text-anchor="middle" fill="#252724" font-family="'Songti SC', 'Noto Serif SC', serif" font-size="14" font-weight="700">
+            {n.label}
+          </text>
+          <text x={n.x} y={n.y + 52} text-anchor="middle" fill="#555955" font-family="'Segoe UI', sans-serif" font-size="11">
+            {n.sub}
+          </text>
+        </g>
+      ))}
+    </svg>
+  </div>
+
+  <!-- Horizontal 6-step Ledger Below Map -->
+  <ol class="topo-steps">
+    {TOPOLOGY_CONCEPTS.map((node) => (
+      <li class="topo-step">
+        <a href={node.href} class="topo-step__link">
+          <div class="topo-step__meta">
+            <span class="topo-step__num num">{node.step}</span>
+            <span class="topo-step__en">{node.en}</span>
+          </div>
+          <h3 class="topo-step__title">{node.title}</h3>
+          <p class="topo-step__summary">{node.summary}</p>
+        </a>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style>
+  .topo-wrap {
+    border: 1px solid var(--line-ink);
+    background: var(--paper-pure);
+  }
+
+  .topo-canvas {
+    border-bottom: 1px solid var(--line-ink);
+  }
+
+  .topo-canvas__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.85rem 1.25rem;
+    border-bottom: 1px solid var(--line-ink);
+    background: var(--paper-white);
+  }
+
+  .topo-canvas__disclaimer {
+    font-size: 0.8rem;
+    color: var(--pine-gray);
+  }
+
+  .topo-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .topo-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .topo-step {
+    border-right: 1px solid var(--line-ink);
+  }
+
+  .topo-step:last-child {
+    border-right: none;
+  }
+
+  .topo-step__link {
+    display: block;
+    padding: 1.15rem 1rem;
+    height: 100%;
+    transition: background var(--dur-fast) ease;
+  }
+
+  .topo-step__link:hover {
+    background: var(--paper-mist);
+  }
+
+  .topo-step__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .topo-step__num {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--cinnabar);
+  }
+
+  .topo-step__en {
+    font-family: var(--font-num);
+    font-size: 0.68rem;
+    color: var(--pine-gray);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topo-step__title {
+    font-size: 0.98rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .topo-step__summary {
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: var(--ink-mid);
+  }
+
+  @media (max-width: 1080px) {
+    .topo-steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .topo-step {
+      border-bottom: 1px solid var(--line-ink);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .topo-steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

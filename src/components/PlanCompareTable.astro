@@ -1,0 +1,271 @@
+---
+/**
+ * PlanCompareTable.astro
+ * 可搜索、可筛选的机场套餐价格对照表（统一读取 src/data/plans/index.ts）
+ * 严格遵循：月付 -> 季付 -> 半年付 -> 年付 -> 一次性；仅展示实际存在的参考套餐
+ */
+import { ALL_PLAN_ROWS } from '@data/plans/index';
+import { AIRPORT_BRANDS } from '@data/brands/index';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+const cycles = ['全部周期', '月付', '年付', '一次性'];
+const lineCats = ['全部线路', 'IPLC 专线', 'IEPL 专线', 'BGP 中转 + 专线'];
+const protocols = ['全部协议', 'Shadowsocks', 'Trojan', 'V2Ray', 'VLESS', 'Hysteria 2'];
+---
+
+<div class="plan-table-module" data-plan-compare>
+  <div class="plan-filters">
+    <input
+      type="search"
+      placeholder="筛选品牌名、流量、地区或关键词…"
+      aria-label="筛选套餐"
+      class="plan-filter__input"
+      data-pf-search
+    />
+    <select aria-label="按品牌筛选" class="plan-filter__select" data-pf-brand>
+      <option value="all">全部 12 家品牌</option>
+      {AIRPORT_BRANDS.map((b) => (
+        <option value={b.id}>{b.name}</option>
+      ))}
+    </select>
+    <select aria-label="按周期筛选" class="plan-filter__select" data-pf-cycle>
+      {cycles.map((c) => (
+        <option value={c === '全部周期' ? 'all' : c}>{c}</option>
+      ))}
+    </select>
+    <select aria-label="按线路筛选" class="plan-filter__select" data-pf-line>
+      {lineCats.map((l) => (
+        <option value={l === '全部线路' ? 'all' : l}>{l}</option>
+      ))}
+    </select>
+    <select aria-label="按协议筛选" class="plan-filter__select" data-pf-protocol>
+      {protocols.map((p) => (
+        <option value={p === '全部协议' ? 'all' : p}>{p}</option>
+      ))}
+    </select>
+  </div>
+
+  <p class="plan-count" data-pf-count>
+    共展示 <strong class="num">{ALL_PLAN_ROWS.length}</strong> 条实际参考套餐（排序：月付 → 年付 → 一次性；不折算年付冒充月付）
+  </p>
+
+  <div class="plan-scroll">
+    <table class="plan-table">
+      <thead>
+        <tr>
+          <th scope="col">品牌</th>
+          <th scope="col">套餐</th>
+          <th scope="col">参考价格</th>
+          <th scope="col">流量资料</th>
+          <th scope="col">周期</th>
+          <th scope="col">线路架构</th>
+          {!compact && <th scope="col">协议支持</th>}
+          <th scope="col">入口</th>
+        </tr>
+      </thead>
+      <tbody data-pf-tbody>
+        {ALL_PLAN_ROWS.map((row) => (
+          <tr
+            data-brand={row.brandId}
+            data-cycle={row.billingCycle}
+            data-line={row.lineCategory}
+            data-protocols={row.protocols.join(',')}
+            data-search={`${row.brandName} ${row.brandEnglishName} ${row.planName} ${row.traffic} ${row.lineType} ${row.regions} ${row.protocols.join(' ')} ${row.deviceSupport}`.toLowerCase()}
+          >
+            <td>
+              <a href={`/brands/${row.brandSlug}/`} class="pt-brand">
+                <img src={row.brandLogo} alt={`${row.brandName} Logo`} width="22" height="22" loading="lazy" />
+                <span>{row.brandName}</span>
+              </a>
+            </td>
+            <td>
+              <strong>{row.planName}</strong>
+              {row.note && <small class="pt-note">{row.note}</small>}
+            </td>
+            <td class="num pt-price">{row.priceLabel}</td>
+            <td>{row.traffic}</td>
+            <td><span class="seal-mark seal-mark--ink">{row.billingCycle}</span></td>
+            <td>{row.lineType}</td>
+            {!compact && <td class="pt-proto">{row.protocols.join(' / ')}</td>}
+            <td class="pt-actions">
+              <a href={row.registrationUrl} target="_blank" rel="noopener noreferrer" class="pt-reg">注册 ↗</a>
+              <a href={`/brands/${row.brandSlug}/`} class="pt-arch">档案</a>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<style>
+  .plan-table-module {
+    background: var(--paper-pure);
+    border: 1px solid var(--line-ink);
+    padding: 1.05rem;
+  }
+
+  .plan-filters {
+    display: grid;
+    grid-template-columns: 1.5fr repeat(4, minmax(0, 1fr));
+    gap: 0.55rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .plan-filter__input,
+  .plan-filter__select {
+    width: 100%;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--line-ink-strong);
+    background: var(--paper-white);
+    color: var(--ink-deep);
+    font-size: 0.82rem;
+    border-radius: 2px;
+  }
+
+  .plan-count {
+    font-size: 0.78rem;
+    color: var(--pine-gray);
+    margin-bottom: 0.75rem;
+  }
+
+  .plan-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .plan-table {
+    width: 100%;
+    min-width: 680px;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+
+  .plan-table th {
+    font-family: var(--font-serif);
+    text-align: left;
+    padding: 0.7rem 0.65rem;
+    background: var(--paper-mist);
+    border-bottom: 1.5px solid var(--ink-deep);
+    white-space: nowrap;
+  }
+
+  .plan-table td {
+    padding: 0.68rem 0.65rem;
+    border-bottom: 1px solid var(--line-ink);
+    vertical-align: middle;
+    color: var(--ink-mid);
+  }
+
+  .plan-table tr[hidden] {
+    display: none;
+  }
+
+  .pt-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-weight: 600;
+    color: var(--ink-deep);
+    white-space: nowrap;
+  }
+
+  .pt-brand img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    background: #ffffff;
+    border: 1px solid var(--line-ink);
+    border-radius: 2px;
+    padding: 2px;
+  }
+
+  .pt-brand:hover {
+    color: var(--cinnabar);
+  }
+
+  .pt-note {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--pine-gray);
+    margin-top: 0.14rem;
+  }
+
+  .pt-price {
+    font-weight: 700;
+    color: var(--cinnabar);
+    white-space: nowrap;
+  }
+
+  .pt-proto {
+    font-size: 0.76rem;
+  }
+
+  .pt-actions {
+    white-space: nowrap;
+  }
+
+  .pt-reg {
+    color: var(--cinnabar);
+    font-weight: 600;
+    margin-right: 0.5rem;
+  }
+
+  .pt-arch {
+    color: var(--ink-mid);
+  }
+
+  @media (max-width: 960px) {
+    .plan-filters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .plan-filter__input {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-plan-compare]').forEach((root) => {
+    const search = root.querySelector<HTMLInputElement>('[data-pf-search]');
+    const brandSel = root.querySelector<HTMLSelectElement>('[data-pf-brand]');
+    const cycleSel = root.querySelector<HTMLSelectElement>('[data-pf-cycle]');
+    const lineSel = root.querySelector<HTMLSelectElement>('[data-pf-line]');
+    const protoSel = root.querySelector<HTMLSelectElement>('[data-pf-protocol]');
+    const countEl = root.querySelector<HTMLElement>('[data-pf-count]');
+    const rows = root.querySelectorAll<HTMLTableRowElement>('[data-pf-tbody] tr');
+
+    const apply = () => {
+      const q = (search?.value || '').trim().toLowerCase();
+      const b = brandSel?.value || 'all';
+      const c = cycleSel?.value || 'all';
+      const l = lineSel?.value || 'all';
+      const p = protoSel?.value || 'all';
+      let visible = 0;
+
+      rows.forEach((tr) => {
+        const matchB = b === 'all' || tr.dataset.brand === b;
+        const matchC = c === 'all' || tr.dataset.cycle === c;
+        const matchL = l === 'all' || tr.dataset.line === l;
+        const matchP = p === 'all' || (tr.dataset.protocols || '').toLowerCase().includes(p.toLowerCase());
+        const matchQ = !q || (tr.dataset.search || '').includes(q);
+        const show = matchB && matchC && matchL && matchP && matchQ;
+        tr.hidden = !show;
+        if (show) visible += 1;
+      });
+
+      if (countEl) {
+        countEl.innerHTML = `当前筛选匹配 <strong class="num">${visible}</strong> 条参考套餐（排序：月付 → 年付 → 一次性；不折算年付冒充月付）`;
+      }
+    };
+
+    [search, brandSel, cycleSel, lineSel, protoSel].forEach((el) => {
+      el?.addEventListener('input', apply);
+      el?.addEventListener('change', apply);
+    });
+  });
+</script>

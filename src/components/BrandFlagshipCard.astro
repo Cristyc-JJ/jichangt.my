@@ -1,0 +1,581 @@
+---
+/**
+ * BrandFlagshipCard.astro
+ * 专用于 #1 边缘节点（大型旗舰卡片）、#2 极连云 / #3 光年梯（重点推荐卡片）及 #4-#12 品牌卡片
+ */
+import type { AirportBrand } from '@data/brands/index';
+import { getBrandOrderedPlans } from '@data/plans/index';
+
+interface Props {
+  brand: AirportBrand;
+  variant?: 'flagship' | 'featured' | 'standard';
+}
+
+const { brand, variant = brand.tier } = Astro.props;
+const orderedPlans = getBrandOrderedPlans(brand);
+---
+
+{variant === 'flagship' ? (
+  <article class="flagship-card">
+    <div class="flagship-card__ink-bg" aria-hidden="true"></div>
+
+    <div class="flagship-card__head">
+      <div class="flagship-card__identity">
+        <div class="flagship-card__logo">
+          <img src={brand.logo} alt={`${brand.name}（${brand.englishName}）品牌 Logo`} width="74" height="74" loading="eager" />
+        </div>
+        <div>
+          <div class="flagship-card__badges">
+            <span class="seal-mark seal-mark--solid">第一主推 · 旗舰推荐</span>
+            <span class="seal-mark seal-mark--gold">{brand.lineType}</span>
+          </div>
+          <h3 class="flagship-card__name">
+            <a href={`/brands/${brand.slug}/`}>{brand.name}</a>
+            <span class="flagship-card__en">{brand.englishName}</span>
+          </h3>
+          <p class="flagship-card__pos">{brand.position}</p>
+        </div>
+      </div>
+
+      <div class="flagship-card__cta-col">
+        <a href={brand.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn--cinnabar">
+          进入边缘节点注册 →
+        </a>
+        <a href={`/brands/${brand.slug}/`} class="btn btn--outline">
+          查看完整品牌档案
+        </a>
+      </div>
+    </div>
+
+    <p class="flagship-card__desc">{brand.description}</p>
+
+    <div class="flagship-card__specs">
+      <div><span>线路架构</span><strong>{brand.lineType}</strong></div>
+      <div><span>参考节点</span><strong class="num">{brand.nodeCount}</strong></div>
+      <div><span>流量倍率</span><strong class="num">{brand.trafficMultiplier}</strong></div>
+      <div><span>支持设备</span><strong>{brand.deviceSupport}</strong></div>
+    </div>
+
+    <div class="flagship-card__plans">
+      {orderedPlans.map((plan) => (
+        <div class="flagship-plan">
+          <span class="flagship-plan__cycle">{plan.billingCycle}</span>
+          <strong class="flagship-plan__price num">{plan.priceLabel}</strong>
+          <span class="flagship-plan__traffic">{plan.traffic}</span>
+        </div>
+      ))}
+    </div>
+
+    <div class="flagship-card__foot">
+      <p class="flagship-card__coupon">
+        参考优惠码：<code>{brand.couponCode}</code>
+        <span>（不同参考页对折后价记录存在差异，适用条件以实时结账页为准）</span>
+      </p>
+      <span class="flagship-card__date num">资料核验：{brand.lastVerified}</span>
+    </div>
+  </article>
+) : variant === 'featured' ? (
+  <article class="featured-card">
+    <div class="featured-card__top">
+      <div class="featured-card__brand">
+        <div class="featured-card__logo">
+          <img src={brand.logo} alt={`${brand.name}（${brand.englishName}）品牌 Logo`} width="54" height="54" loading="lazy" />
+        </div>
+        <div>
+          <span class="seal-mark">{brand.tierLabel}</span>
+          <h3 class="featured-card__name">
+            <a href={`/brands/${brand.slug}/`}>{brand.name}</a>
+            <small>{brand.englishName}</small>
+          </h3>
+        </div>
+      </div>
+      <span class="featured-card__rank num">NO.0{brand.rank}</span>
+    </div>
+
+    <p class="featured-card__desc">{brand.description}</p>
+
+    <dl class="featured-card__specs">
+      <div><dt>线路架构</dt><dd>{brand.lineType}</dd></div>
+      <div><dt>参考节点</dt><dd class="num">{brand.nodeCount} · {brand.trafficMultiplier}</dd></div>
+      <div><dt>支持协议</dt><dd>{brand.protocols.join(' / ')}</dd></div>
+      <div><dt>参考套餐</dt><dd class="num">{brand.startingPriceLabel}</dd></div>
+      <div><dt>参考优惠码</dt><dd><code>{brand.couponCode}</code>（以结账页为准）</dd></div>
+    </dl>
+
+    <div class="featured-card__actions">
+      <a href={brand.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn--ink">前往注册入口 →</a>
+      <a href={`/brands/${brand.slug}/`} class="btn btn--outline">完整档案与套餐</a>
+    </div>
+  </article>
+) : (
+  <article class="std-brand-card">
+    <div class="std-brand-card__head">
+      <div class="std-brand-card__logo">
+        <img src={brand.logo} alt={`${brand.name}（${brand.englishName}）品牌 Logo`} width="44" height="44" loading="lazy" />
+      </div>
+      <div class="std-brand-card__titles">
+        <div class="std-brand-card__row">
+          <span class="num std-brand-card__rank">#{String(brand.rank).padStart(2, '0')}</span>
+          <h3><a href={`/brands/${brand.slug}/`}>{brand.name}</a></h3>
+        </div>
+        <p class="std-brand-card__en">{brand.englishName} · {brand.lineType}</p>
+      </div>
+    </div>
+
+    <p class="std-brand-card__desc">{brand.description}</p>
+
+    <div class="std-brand-card__facts">
+      <div><span>参考价格</span><strong class="num">{brand.startingPriceLabel}</strong></div>
+      <div><span>流量/节点</span><strong>{brand.startingTrafficLabel}</strong></div>
+      <div><span>协议支持</span><strong>{brand.protocols.join(' / ')}</strong></div>
+      <div><span>参考优惠码</span><strong><code>{brand.couponCode}</code></strong></div>
+    </div>
+
+    <div class="std-brand-card__foot">
+      <a href={`/brands/${brand.slug}/`} class="std-brand-card__detail">完整档案 →</a>
+      <a href={brand.registrationUrl} target="_blank" rel="noopener noreferrer" class="std-brand-card__reg">注册入口 ↗</a>
+    </div>
+  </article>
+)}
+
+<style>
+  .btn--cinnabar {
+    background: var(--cinnabar);
+    color: var(--paper-white);
+    border-color: var(--cinnabar);
+  }
+  .btn--cinnabar:hover {
+    background: var(--cinnabar-deep);
+    border-color: var(--cinnabar-deep);
+  }
+
+  /* ===== Flagship Card (#1 EdgeNova) ===== */
+  .flagship-card {
+    position: relative;
+    background: var(--paper-pure);
+    border: 1px solid var(--line-ink-strong);
+    border-top: 3px solid var(--cinnabar);
+    padding: clamp(1.3rem, 2.5vw, 1.8rem);
+    box-shadow: var(--shadow-subtle);
+    overflow: hidden;
+  }
+
+  .flagship-card__ink-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at 92% 14%, rgba(182, 154, 99, 0.12), transparent 42%);
+  }
+
+  .flagship-card__head {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1.2rem;
+    margin-bottom: 1rem;
+  }
+
+  .flagship-card__identity {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+    flex: 1;
+    min-width: 240px;
+  }
+
+  .flagship-card__logo {
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+    background: #ffffff;
+    border: 1px solid var(--line-ink-strong);
+    border-radius: 6px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .flagship-card__logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .flagship-card__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .flagship-card__name {
+    font-size: 1.48rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.55rem;
+  }
+
+  .flagship-card__name a:hover {
+    color: var(--cinnabar);
+  }
+
+  .flagship-card__en {
+    font-family: var(--font-num);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--pine-gray);
+  }
+
+  .flagship-card__pos {
+    font-size: 0.86rem;
+    color: var(--ink-mid);
+    margin-top: 0.25rem;
+  }
+
+  .flagship-card__cta-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 175px;
+  }
+
+  .flagship-card__desc {
+    position: relative;
+    font-size: 0.92rem;
+    color: var(--ink-mid);
+    margin-bottom: 1.15rem;
+  }
+
+  .flagship-card__specs {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    background: var(--paper-mist);
+    border: 1px solid var(--line-ink);
+    margin-bottom: 1rem;
+  }
+
+  .flagship-card__specs span {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--pine-gray);
+    margin-bottom: 0.15rem;
+  }
+
+  .flagship-card__specs strong {
+    font-size: 0.84rem;
+    color: var(--ink-deep);
+  }
+
+  .flagship-card__plans {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .flagship-plan {
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--line-ink);
+    background: var(--paper-white);
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+  }
+
+  .flagship-plan__cycle {
+    font-size: 0.72rem;
+    color: var(--cinnabar);
+    font-weight: 600;
+  }
+
+  .flagship-plan__price {
+    font-size: 1.1rem;
+    color: var(--ink-deep);
+  }
+
+  .flagship-plan__traffic {
+    font-size: 0.78rem;
+    color: var(--ink-mid);
+  }
+
+  .flagship-card__foot {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.6rem;
+    padding-top: 0.85rem;
+    border-top: 1px dashed var(--line-ink);
+    font-size: 0.78rem;
+    color: var(--pine-gray);
+  }
+
+  .flagship-card__coupon code {
+    font-family: var(--font-mono);
+    background: var(--paper-mist);
+    border: 1px solid var(--warm-gold);
+    padding: 0.08rem 0.42rem;
+    color: var(--ink-deep);
+  }
+
+  /* ===== Featured Cards (#2 & #3) ===== */
+  .featured-card {
+    background: var(--paper-pure);
+    border: 1px solid var(--line-ink);
+    border-top: 2px solid var(--ink-deep);
+    padding: 1.3rem;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .featured-card__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.6rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .featured-card__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .featured-card__logo {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    background: #ffffff;
+    border: 1px solid var(--line-ink);
+    border-radius: 5px;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .featured-card__logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .featured-card__name {
+    font-size: 1.2rem;
+    margin-top: 0.35rem;
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+  }
+
+  .featured-card__name small {
+    font-family: var(--font-num);
+    font-size: 0.78rem;
+    color: var(--pine-gray);
+    font-weight: 500;
+  }
+
+  .featured-card__rank {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--cinnabar);
+  }
+
+  .featured-card__desc {
+    font-size: 0.86rem;
+    color: var(--ink-mid);
+    margin-bottom: 0.9rem;
+  }
+
+  .featured-card__specs {
+    margin: 0 0 1.05rem;
+    padding: 0.75rem 0.85rem;
+    background: var(--paper-mist);
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.8rem;
+    flex: 1;
+  }
+
+  .featured-card__specs div {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 0.5rem;
+  }
+
+  .featured-card__specs dt {
+    color: var(--pine-gray);
+  }
+
+  .featured-card__specs dd {
+    margin: 0;
+    color: var(--ink-deep);
+    font-weight: 500;
+  }
+
+  .featured-card__specs code {
+    font-family: var(--font-mono);
+    background: var(--paper-pure);
+    padding: 0.05rem 0.36rem;
+    border: 1px solid var(--line-ink);
+  }
+
+  .featured-card__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.55rem;
+  }
+
+  /* ===== Standard Cards (#4–#12) ===== */
+  .std-brand-card {
+    background: var(--paper-pure);
+    border: 1px solid var(--line-ink);
+    padding: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    transition: border-color var(--dur-fast) ease;
+  }
+
+  .std-brand-card:hover {
+    border-color: var(--ink-deep);
+  }
+
+  .std-brand-card__head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .std-brand-card__logo {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    background: #ffffff;
+    border: 1px solid var(--line-ink);
+    border-radius: 4px;
+    padding: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .std-brand-card__logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .std-brand-card__row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+  }
+
+  .std-brand-card__rank {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--cinnabar);
+  }
+
+  .std-brand-card__titles h3 {
+    font-size: 1.04rem;
+  }
+
+  .std-brand-card__titles h3 a:hover {
+    color: var(--cinnabar);
+  }
+
+  .std-brand-card__en {
+    font-size: 0.74rem;
+    color: var(--pine-gray);
+    margin-top: 0.12rem;
+  }
+
+  .std-brand-card__desc {
+    font-size: 0.82rem;
+    color: var(--ink-mid);
+    line-height: 1.62;
+    margin-bottom: 0.85rem;
+    flex: 1;
+  }
+
+  .std-brand-card__facts {
+    display: grid;
+    gap: 0.32rem;
+    padding: 0.65rem 0.75rem;
+    background: var(--paper-mist);
+    font-size: 0.76rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .std-brand-card__facts div {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .std-brand-card__facts span {
+    color: var(--pine-gray);
+    flex-shrink: 0;
+  }
+
+  .std-brand-card__facts strong {
+    color: var(--ink-deep);
+    text-align: right;
+  }
+
+  .std-brand-card__facts code {
+    font-family: var(--font-mono);
+    background: var(--paper-pure);
+    padding: 0.04rem 0.3rem;
+    border: 1px solid var(--line-ink);
+  }
+
+  .std-brand-card__foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--line-ink);
+    font-size: 0.8rem;
+  }
+
+  .std-brand-card__detail {
+    color: var(--ink-mid);
+    font-weight: 500;
+  }
+
+  .std-brand-card__detail:hover {
+    color: var(--ink-deep);
+  }
+
+  .std-brand-card__reg {
+    color: var(--cinnabar);
+    font-weight: 600;
+  }
+
+  @media (max-width: 720px) {
+    .flagship-card__specs,
+    .flagship-card__plans {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .flagship-card__cta-col {
+      width: 100%;
+    }
+    .featured-card__actions {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,132 @@
+---
+/**
+ * CloudPartingOverlay.astro — 全站包裹「云雾拨开」特效
+ * 1. 入场拨云见山：页面加载时左右双层宣纸云幕向两侧徐徐拨开，显露山河与正文。
+ * 2. 四周轻雾包裹：视口四周保留柔和流转的边缘云雾，鼠标移动时云雾随光标自然向四周拨开。
+ * 完整尊重 prefers-reduced-motion，绝不阻挡点击或文字选中（pointer-events: none）。
+ */
+---
+
+<div class="cloud-wrap" aria-hidden="true" data-cloud-wrap>
+  <!-- 1. Entrance Parting Cloud Curtains (拨云见山入场幕) -->
+  <div class="cloud-curtain cloud-curtain--left" data-cloud-curtain></div>
+  <div class="cloud-curtain cloud-curtain--right" data-cloud-curtain></div>
+
+  <!-- 2. Persistent Site-Wide Edge-Wrapping Mist (全站四周轻雾包裹，随光标拨开) -->
+  <div class="cloud-perimeter" data-cloud-perimeter></div>
+</div>
+
+<style>
+  .cloud-wrap {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  /* Entrance Parting Cloud Veils */
+  .cloud-curtain {
+    position: absolute;
+    top: -10%;
+    bottom: -10%;
+    width: 66%;
+    will-change: transform, opacity;
+  }
+
+  .cloud-curtain--left {
+    left: -8%;
+    background:
+      radial-gradient(ellipse 68% 54% at 48% 36%, rgba(248, 248, 245, 0.96) 0%, rgba(241, 241, 236, 0.88) 46%, rgba(248, 248, 245, 0) 78%),
+      radial-gradient(ellipse 72% 58% at 38% 74%, rgba(252, 251, 248, 0.94) 0%, rgba(215, 216, 211, 0.45) 50%, rgba(248, 248, 245, 0) 80%);
+    animation: cloudPartLeft 1.45s cubic-bezier(0.22, 1, 0.36, 1) 80ms forwards;
+  }
+
+  .cloud-curtain--right {
+    right: -8%;
+    background:
+      radial-gradient(ellipse 68% 54% at 52% 32%, rgba(248, 248, 245, 0.96) 0%, rgba(241, 241, 236, 0.88) 46%, rgba(248, 248, 245, 0) 78%),
+      radial-gradient(ellipse 72% 58% at 60% 72%, rgba(252, 251, 248, 0.94) 0%, rgba(215, 216, 211, 0.42) 50%, rgba(248, 248, 245, 0) 80%);
+    animation: cloudPartRight 1.45s cubic-bezier(0.22, 1, 0.36, 1) 80ms forwards;
+  }
+
+  /* Persistent Soft Cloud Mist Wrapping Viewport Edges + Cursor Clearing */
+  .cloud-perimeter {
+    position: absolute;
+    inset: 0;
+    opacity: 0.72;
+    background:
+      radial-gradient(ellipse 26% 52% at 0% 45%, rgba(248, 248, 245, 0.72), transparent 72%),
+      radial-gradient(ellipse 26% 52% at 100% 52%, rgba(248, 248, 245, 0.72), transparent 72%),
+      radial-gradient(ellipse 64% 18% at 50% 100%, rgba(248, 248, 245, 0.82), transparent 75%);
+    /* Radial clearing around pointer so mist parts gently where user looks */
+    mask-image: radial-gradient(circle 280px at var(--cx, 50%) var(--cy, 45%), transparent 0%, rgba(0, 0, 0, 0.35) 55%, #000 100%);
+    -webkit-mask-image: radial-gradient(circle 280px at var(--cx, 50%) var(--cy, 45%), transparent 0%, rgba(0, 0, 0, 0.35) 55%, #000 100%);
+    animation: perimeterBreathe 16s ease-in-out infinite alternate;
+  }
+
+  @keyframes cloudPartLeft {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1.06);
+      opacity: 0.98;
+    }
+    100% {
+      transform: translate3d(-102%, -3%, 0) scale(1.14);
+      opacity: 0;
+    }
+  }
+
+  @keyframes cloudPartRight {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1.06);
+      opacity: 0.98;
+    }
+    100% {
+      transform: translate3d(102%, 3%, 0) scale(1.14);
+      opacity: 0;
+    }
+  }
+
+  @keyframes perimeterBreathe {
+    0% { opacity: 0.56; }
+    100% { opacity: 0.82; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cloud-curtain {
+      display: none !important;
+    }
+    .cloud-perimeter {
+      animation: none;
+      opacity: 0.35;
+    }
+  }
+</style>
+
+<script>
+  const wrap = document.querySelector<HTMLElement>('[data-cloud-wrap]');
+  const perimeter = document.querySelector<HTMLElement>('[data-cloud-perimeter]');
+  const curtains = document.querySelectorAll<HTMLElement>('[data-cloud-curtain]');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (wrap && !reduceMotion) {
+    // Cleanly remove entrance curtains from layout paint after parting completes
+    setTimeout(() => {
+      curtains.forEach((c) => {
+        c.style.display = 'none';
+      });
+    }, 1750);
+
+    // Subtle pointer mist-parting
+    if (perimeter) {
+      window.addEventListener(
+        'pointermove',
+        (e) => {
+          perimeter.style.setProperty('--cx', `${((e.clientX / window.innerWidth) * 100).toFixed(1)}%`);
+          perimeter.style.setProperty('--cy', `${((e.clientY / window.innerHeight) * 100).toFixed(1)}%`);
+        },
+        { passive: true }
+      );
+    }
+  }
+</script>

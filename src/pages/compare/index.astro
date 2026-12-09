@@ -1,0 +1,101 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import PlanCompareTable from '@components/PlanCompareTable.astro';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '套餐对比', href: '/compare/' },
+];
+---
+
+<BaseLayout
+  title="12 家机场套餐价格与流量横向对比表"
+  description="实时可搜索、可筛选的 12 家机场套餐价格对比表，按月付、年付与一次性周期展示实际存在的参考套餐，统一读取品牌数据库。"
+  canonicalPath="/compare/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumb items={breadcrumbs} />
+      <div class="chapter-head">
+        <div>
+          <p class="chapter-head__kicker">PLAN PRICE COMPARISON</p>
+          <h1 class="chapter-head__title">12 家机场套餐价格横向对比表</h1>
+          <p class="chapter-head__desc">
+            支持按品牌、计费周期、线路架构、协议与关键词即时筛选。仅展示实际存在的参考套餐，不把年付折算价冒充月付，不编造折扣。
+          </p>
+        </div>
+        <a href="/brands/" class="chapter-head__more">查看 12 家品牌档案 →</a>
+      </div>
+
+      <PlanCompareTable compact={false} />
+
+      <div class="cmp-notes" id="multiplier-guide">
+        <div class="cmp-note">
+          <span class="num">01</span>
+          <h2>计费周期展示原则</h2>
+          <p>按「月付 → 季付 → 半年付 → 年付 → 一次性」顺序排列，仅列出实际记录在案的套餐档位，实时变动以各品牌官网结账页为准。</p>
+        </div>
+        <div class="cmp-note">
+          <span class="num">02</span>
+          <h2>原价与优惠码核验</h2>
+          <p>参考优惠码与折后记录均单独标注，适用周期、首购限制及有效期可能随活动调整，请以结账页实付金额为准。</p>
+        </div>
+        <div class="cmp-note">
+          <span class="num">03</span>
+          <h2>流量倍率与多设备</h2>
+          <p>对比套餐性价比时，建议结合节点倍率（如 1x 参考倍率）与同时在线设备数要求综合评估。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .cmp-notes {
+    margin-top: 2.2rem;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1.5px solid var(--ink-deep);
+    border-bottom: 1px solid var(--line-ink);
+  }
+
+  .cmp-note {
+    padding: 1.4rem 1.25rem;
+    border-right: 1px solid var(--line-ink);
+  }
+
+  .cmp-note:last-child {
+    border-right: none;
+  }
+
+  .cmp-note .num {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--cinnabar);
+    margin-bottom: 0.45rem;
+  }
+
+  .cmp-note h2 {
+    font-size: 1.06rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .cmp-note p {
+    font-size: 0.85rem;
+    color: var(--ink-mid);
+  }
+
+  @media (max-width: 820px) {
+    .cmp-notes {
+      grid-template-columns: 1fr;
+    }
+    .cmp-note {
+      border-right: none;
+      border-bottom: 1px solid var(--line-ink);
+      padding-inline: 0;
+    }
+  }
+</style>

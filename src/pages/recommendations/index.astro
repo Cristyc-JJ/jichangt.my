@@ -1,0 +1,187 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import BrandFlagshipCard from '@components/BrandFlagshipCard.astro';
+import { AIRPORT_BRANDS, TOP_THREE_BRANDS } from '@data/brands/index';
+import { RANKING_TOPICS } from '@data/plans/index';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '机场推荐排行榜', href: '/recommendations/' },
+];
+---
+
+<BaseLayout
+  title="2026 机场推荐排行榜与分类专题"
+  description="2026 机场推荐综合排行榜与八大场景专题：边缘节点第一主推、极连云第二、光年梯第三，完整覆盖 IPLC、IEPL、BGP 中转、月付、大流量与性价比机场。"
+  canonicalPath="/recommendations/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumb items={breadcrumbs} />
+      <div class="chapter-head">
+        <div>
+          <p class="chapter-head__kicker">2026 RECOMMENDATIONS &amp; RANKINGS</p>
+          <h1 class="chapter-head__title">2026 机场推荐排行榜与八大专题</h1>
+          <p class="chapter-head__desc">
+            前三固定推荐边缘节点、极连云与光年梯，其余九家按建档顺序呈现，支持按线路类型、月付门槛、流量梯度与性价比对照浏览。
+          </p>
+        </div>
+        <a href="/compare/" class="chapter-head__more">查看套餐价格对照表 →</a>
+      </div>
+
+      <!-- Top 3 Flagship + Featured -->
+      <div style="margin-bottom: 1.4rem;">
+        <BrandFlagshipCard brand={TOP_THREE_BRANDS[0]} variant="flagship" />
+      </div>
+      <div class="rec-duo" style="margin-bottom: 2.4rem;">
+        <BrandFlagshipCard brand={TOP_THREE_BRANDS[1]} variant="featured" />
+        <BrandFlagshipCard brand={TOP_THREE_BRANDS[2]} variant="featured" />
+      </div>
+
+      <!-- 8 Topic Sections -->
+      <div class="topic-sections">
+        {RANKING_TOPICS.map((topic) => {
+          const list = AIRPORT_BRANDS.filter(topic.filter);
+          return (
+            <section class="topic-block" id={topic.id}>
+              <div class="topic-block__head">
+                <h2>{topic.title}</h2>
+                <span>{topic.desc}（{list.length} 家）</span>
+              </div>
+              <div class="topic-block__grid">
+                {list.map((b) => (
+                  <div class="topic-card">
+                    <div class="topic-card__top">
+                      <img src={b.logo} alt={`${b.name} Logo`} width="32" height="32" loading="lazy" />
+                      <div>
+                        <strong><a href={`/brands/${b.slug}/`}>{b.name}</a></strong>
+                        <small>{b.lineType}</small>
+                      </div>
+                    </div>
+                    <p class="topic-card__price num">{b.startingPriceLabel}</p>
+                    <div class="topic-card__links">
+                      <a href={`/brands/${b.slug}/`}>品牌档案</a>
+                      <a href={b.registrationUrl} target="_blank" rel="noopener noreferrer" class="is-reg">注册入口 ↗</a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .rec-duo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+
+  .topic-sections {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .topic-block {
+    padding-top: 1.5rem;
+    border-top: 1.5px solid var(--ink-deep);
+    scroll-margin-top: calc(var(--header-height) + 1rem);
+  }
+
+  .topic-block__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .topic-block__head h2 {
+    font-size: 1.26rem;
+  }
+
+  .topic-block__head span {
+    font-size: 0.82rem;
+    color: var(--pine-gray);
+  }
+
+  .topic-block__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.9rem;
+  }
+
+  .topic-card {
+    background: var(--paper-pure);
+    border: 1px solid var(--line-ink);
+    padding: 0.95rem;
+  }
+
+  .topic-card__top {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .topic-card__top img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    background: #ffffff;
+    border: 1px solid var(--line-ink);
+    padding: 3px;
+    flex-shrink: 0;
+  }
+
+  .topic-card__top strong {
+    display: block;
+    font-size: 0.96rem;
+  }
+
+  .topic-card__top small {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--pine-gray);
+  }
+
+  .topic-card__price {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--cinnabar);
+    margin-bottom: 0.65rem;
+  }
+
+  .topic-card__links {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 0.55rem;
+    border-top: 1px solid var(--line-ink);
+    font-size: 0.78rem;
+  }
+
+  .topic-card__links .is-reg {
+    color: var(--cinnabar);
+    font-weight: 600;
+  }
+
+  @media (max-width: 1024px) {
+    .topic-block__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 680px) {
+    .rec-duo,
+    .topic-block__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

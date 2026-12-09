@@ -1,0 +1,194 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import NetworkTopologyMap from '@components/NetworkTopologyMap.astro';
+import { ENCYCLOPEDIA_TOPICS } from '@data/homepage';
+
+const techArticles = (await getCollection('articles')).filter(
+  (a) => a.data.category === '网络技术百科' || a.data.category === '机场评测方法'
+);
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '网络百科', href: '/network/' },
+];
+---
+
+<BaseLayout
+  title="格物 · 网络技术百科门户"
+  description="知识目录、连接图谱与专题长文结合的网络技术门户：涵盖代理协议、IPLC/IEPL、BGP、DNS、TUN、TCP/UDP 与路由规则。"
+  canonicalPath="/network/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumb items={breadcrumbs} />
+      <div class="chapter-head">
+        <div>
+          <p class="chapter-head__kicker">KNOWLEDGE PORTAL</p>
+          <h1 class="chapter-head__title">格物 · 网络技术百科</h1>
+          <p class="chapter-head__desc">
+            以「知识目录 + 实体链路关系 + 专题长文」组织中文代理与跨境网络工程基础知识。
+          </p>
+        </div>
+      </div>
+
+      <!-- 1. Taxonomy Directory -->
+      <div class="portal-tax">
+        <p class="portal-tax__heading">知识词条目录（11 项核心实体）</p>
+        <div class="portal-tax__grid">
+          {ENCYCLOPEDIA_TOPICS.map((topic, i) => (
+            <a href={topic.href} class="portal-tax__item">
+              <span class="num">{String(i + 1).padStart(2, '0')}</span>
+              <strong>{topic.title}</strong>
+              <small>{topic.category}</small>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <!-- 2. Entity Relationship Topology Map -->
+      <div class="portal-map">
+        <NetworkTopologyMap />
+      </div>
+
+      <!-- 3. Curated Technical Articles List -->
+      <div class="portal-articles">
+        <p class="portal-tax__heading">专题深度文章</p>
+        <div class="portal-list">
+          {techArticles.map((art, i) => (
+            <article class="portal-row">
+              <span class="portal-row__num num">0{i + 1}</span>
+              <div>
+                <p class="portal-row__meta">{art.data.category} · <span class="num">{art.data.updatedAt}</span> · {art.data.readingTime}</p>
+                <h2><a href={`/articles/${art.id}/`}>{art.data.title}</a></h2>
+                <p class="portal-row__desc">{art.data.description}</p>
+              </div>
+              <a href={`/articles/${art.id}/`} class="portal-row__go">阅读 →</a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .portal-tax {
+    margin-bottom: 2.4rem;
+  }
+
+  .portal-tax__heading {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    font-size: 1.05rem;
+    padding-bottom: 0.65rem;
+    margin-bottom: 1rem;
+    border-bottom: 1.5px solid var(--ink-deep);
+  }
+
+  .portal-tax__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1px solid var(--line-ink);
+    border-left: 1px solid var(--line-ink);
+  }
+
+  .portal-tax__item {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0.9rem 1rem;
+    background: var(--paper-pure);
+    border-right: 1px solid var(--line-ink);
+    border-bottom: 1px solid var(--line-ink);
+  }
+
+  .portal-tax__item:hover {
+    background: var(--paper-mist);
+  }
+
+  .portal-tax__item .num {
+    font-size: 0.74rem;
+    color: var(--cinnabar);
+  }
+
+  .portal-tax__item strong {
+    font-family: var(--font-serif);
+    font-size: 0.96rem;
+    flex: 1;
+  }
+
+  .portal-tax__item small {
+    font-size: 0.72rem;
+    color: var(--pine-gray);
+  }
+
+  .portal-map {
+    margin-bottom: 2.8rem;
+  }
+
+  .portal-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .portal-row {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 1.1rem;
+    align-items: start;
+    padding: 1.35rem 0;
+    border-bottom: 1px solid var(--line-ink);
+  }
+
+  .portal-row__num {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--cinnabar);
+    padding-top: 0.2rem;
+  }
+
+  .portal-row__meta {
+    font-size: 0.78rem;
+    color: var(--pine-gray);
+    margin-bottom: 0.3rem;
+  }
+
+  .portal-row h2 {
+    font-size: 1.18rem;
+    margin-bottom: 0.38rem;
+  }
+
+  .portal-row h2 a:hover {
+    color: var(--cinnabar);
+  }
+
+  .portal-row__desc {
+    font-size: 0.88rem;
+    color: var(--ink-mid);
+  }
+
+  .portal-row__go {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--cinnabar);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 960px) {
+    .portal-tax__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .portal-row {
+      grid-template-columns: 28px minmax(0, 1fr);
+    }
+    .portal-row__go {
+      grid-column: 2;
+    }
+  }
+</style>

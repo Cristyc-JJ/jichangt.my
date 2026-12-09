@@ -1,0 +1,139 @@
+---
+import { SITE_CONFIG } from '@data/site';
+
+export interface BreadcrumbItem {
+  name: string;
+  href: string;
+}
+
+export interface ArticleSchemaMeta {
+  publishedAt: string;
+  updatedAt: string;
+  category: string;
+  tags: string[];
+}
+
+export interface Props {
+  title: string;
+  description?: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  breadcrumbs?: BreadcrumbItem[];
+  article?: ArticleSchemaMeta;
+}
+
+const {
+  title,
+  description = SITE_CONFIG.description,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  ogImage = SITE_CONFIG.ogImage,
+  breadcrumbs = [],
+  article,
+} = Astro.props;
+
+const normalizedPath = canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`;
+const canonicalUrl = new URL(normalizedPath, SITE_CONFIG.domain).toString();
+const ogImageUrl = new URL(ogImage, SITE_CONFIG.domain).toString();
+const fullTitle = title.includes(SITE_CONFIG.name)
+  ? title
+  : `${title} | ${SITE_CONFIG.name} ${SITE_CONFIG.englishName}`;
+
+const robotsContent = SITE_CONFIG.indexable
+  ? 'index, follow, max-image-preview:large'
+  : 'noindex, nofollow';
+
+const graph: Record<string, unknown>[] = [
+  {
+    '@type': 'Organization',
+    '@id': `${SITE_CONFIG.domain}/#organization`,
+    name: SITE_CONFIG.name,
+    alternateName: SITE_CONFIG.englishName,
+    url: SITE_CONFIG.domain,
+    slogan: SITE_CONFIG.slogan,
+    logo: {
+      '@type': 'ImageObject',
+      url: new URL(SITE_CONFIG.logoIcon, SITE_CONFIG.domain).toString(),
+    },
+  },
+  {
+    '@type': 'WebSite',
+    '@id': `${SITE_CONFIG.domain}/#website`,
+    url: SITE_CONFIG.domain,
+    name: SITE_CONFIG.fullTitle,
+    description: SITE_CONFIG.description,
+    inLanguage: SITE_CONFIG.language,
+    publisher: { '@id': `${SITE_CONFIG.domain}/#organization` },
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: `${SITE_CONFIG.domain}/search/?q={search_term_string}`,
+      'query-input': 'required name=search_term_string',
+    },
+  },
+];
+
+if (breadcrumbs.length > 0) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    '@id': `${canonicalUrl}#breadcrumb`,
+    itemListElement: breadcrumbs.map((crumb, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: crumb.name,
+      item: new URL(crumb.href, SITE_CONFIG.domain).toString(),
+    })),
+  });
+}
+
+if (ogType === 'article' && article) {
+  graph.push({
+    '@type': 'Article',
+    '@id': `${canonicalUrl}#article`,
+    headline: title,
+    description,
+    inLanguage: SITE_CONFIG.language,
+    datePublished: article.publishedAt,
+    dateModified: article.updatedAt,
+    articleSection: article.category,
+    keywords: article.tags.join(', '),
+    mainEntityOfPage: canonicalUrl,
+    image: ogImageUrl,
+    author: { '@id': `${SITE_CONFIG.domain}/#organization` },
+    publisher: { '@id': `${SITE_CONFIG.domain}/#organization` },
+  });
+}
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': graph,
+};
+---
+
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<meta name="robots" content={robotsContent} />
+<meta name="theme-color" content="#171918" />
+<link rel="canonical" href={canonicalUrl} />
+<link rel="icon" type="image/svg+xml" href={SITE_CONFIG.favicon} />
+<link rel="alternate" type="application/rss+xml" title={`${SITE_CONFIG.name} RSS`} href="/rss.xml" />
+
+<!-- Open Graph -->
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content={SITE_CONFIG.fullTitle} />
+<meta property="og:locale" content={SITE_CONFIG.locale} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:image" content={ogImageUrl} />
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImageUrl} />
+
+<!-- Structured Data (JSON-LD) -->
+<script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

@@ -1,0 +1,195 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+
+const [articlesRaw, pillarsRaw] = await Promise.all([
+  getCollection('articles'),
+  getCollection('pillars'),
+]);
+const articles = articlesRaw.sort(
+  (a, b) => new Date(b.data.updatedAt).getTime() - new Date(a.data.updatedAt).getTime()
+);
+const pillars = pillarsRaw;
+const categories = ['全部', ...new Set(articles.map((a) => a.data.category))];
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '全部文章', href: '/articles/' },
+];
+---
+
+<BaseLayout
+  title="新知 · 原创文章归档"
+  description="机场梯（JICHANG TI）全部原创网络技术文章、客户端配置教程、评测方法论与故障排查手册归档。"
+  canonicalPath="/articles/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumb items={breadcrumbs} />
+      <div class="chapter-head">
+        <div>
+          <p class="chapter-head__kicker">ARTICLES ARCHIVE</p>
+          <h1 class="chapter-head__title">新知 · 原创文章归档</h1>
+          <p class="chapter-head__desc">
+            按分类浏览机场评测方法论、客户端教程、网络技术百科与故障排查指南。
+          </p>
+        </div>
+      </div>
+
+      {pillars.length > 0 && (
+        <div style="margin-bottom: 2.2rem;">
+          <p style="font-family: var(--font-serif); font-weight: 700; margin-bottom: 0.75rem;">核心支柱长文（6 篇）</p>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0.9rem;">
+            {pillars.map((p) => (
+              <a href={`/${p.data.routePath}/`} style="display: block; padding: 1rem 1.15rem; background: var(--paper-pure); border: 1px solid var(--line-ink); border-top: 2px solid var(--cinnabar);">
+                <span class="seal-mark seal-mark--solid">{p.data.category}</span>
+                <strong style="display: block; font-family: var(--font-serif); font-size: 1rem; margin: 0.55rem 0 0.3rem; color: var(--ink-deep);">{p.data.title}</strong>
+                <span style="font-size: 0.8rem; color: var(--ink-mid);">{p.data.description}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div class="filter-bar" role="tablist" aria-label="文章分类筛选">
+        {categories.map((cat, idx) => (
+          <button
+            type="button"
+            class:list={['filter-btn', idx === 0 && 'is-active']}
+            data-cat-filter={cat}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      <div class="archive-list">
+        {articles.map((article, i) => (
+          <article class="archive-row" data-article-cat={article.data.category}>
+            <span class="archive-row__num num">{String(i + 1).padStart(2, '0')}</span>
+            <div class="archive-row__main">
+              <div class="archive-row__meta">
+                <span class="seal-mark seal-mark--ink">{article.data.category}</span>
+                <span class="num">{article.data.updatedAt} · {article.data.readingTime}</span>
+              </div>
+              <h2><a href={`/articles/${article.id}/`}>{article.data.title}</a></h2>
+              <p>{article.data.description}</p>
+            </div>
+            <a href={`/articles/${article.id}/`} class="archive-row__go">阅读 →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.8rem;
+  }
+
+  .filter-btn {
+    padding: 0.42rem 0.88rem;
+    border: 1px solid var(--line-ink-strong);
+    background: var(--paper-pure);
+    color: var(--ink-mid);
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+
+  .filter-btn:hover,
+  .filter-btn.is-active {
+    background: var(--ink-deep);
+    border-color: var(--ink-deep);
+    color: var(--paper-white);
+  }
+
+  .archive-list {
+    border-top: 1.5px solid var(--ink-deep);
+  }
+
+  .archive-row {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr) auto;
+    gap: 1.2rem;
+    align-items: start;
+    padding: 1.45rem 0;
+    border-bottom: 1px solid var(--line-ink);
+  }
+
+  .archive-row[hidden] {
+    display: none;
+  }
+
+  .archive-row__num {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--cinnabar);
+    padding-top: 0.25rem;
+  }
+
+  .archive-row__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.78rem;
+    color: var(--pine-gray);
+    margin-bottom: 0.45rem;
+  }
+
+  .archive-row__main h2 {
+    font-size: 1.22rem;
+    margin-bottom: 0.4rem;
+  }
+
+  .archive-row__main h2 a:hover {
+    color: var(--cinnabar);
+  }
+
+  .archive-row__main p {
+    font-size: 0.9rem;
+    color: var(--ink-mid);
+  }
+
+  .archive-row__go {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--cinnabar);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    .archive-row {
+      grid-template-columns: 28px minmax(0, 1fr);
+    }
+    .archive-row__go {
+      grid-column: 2;
+    }
+  }
+</style>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-cat-filter]');
+  const items = document.querySelectorAll<HTMLElement>('[data-article-cat]');
+
+  const applyFilter = (target: string) => {
+    buttons.forEach((b) => b.classList.toggle('is-active', (b.dataset.catFilter || '全部') === target));
+    items.forEach((item) => {
+      item.hidden = target !== '全部' && item.dataset.articleCat !== target;
+    });
+  };
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => applyFilter(btn.dataset.catFilter || '全部'));
+  });
+
+  const params = new URLSearchParams(window.location.search);
+  const initialCat = params.get('cat');
+  if (initialCat) applyFilter(initialCat);
+</script>

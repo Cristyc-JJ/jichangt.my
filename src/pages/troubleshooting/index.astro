@@ -1,0 +1,182 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Breadcrumb from '@components/Breadcrumb.astro';
+import { DIAGNOSTIC_ISSUES } from '@data/homepage';
+
+const breadcrumbs = [
+  { name: '首页', href: '/' },
+  { name: '故障排查', href: '/troubleshooting/' },
+];
+
+const categories = ['全部症状', ...new Set(DIAGNOSTIC_ISSUES.map((d) => d.category))];
+---
+
+<BaseLayout
+  title="问道 · 网络故障排查中心"
+  description="问题分类、症状索引与分步骤诊断结合的网络故障排查中心，覆盖订阅失败、节点超时、DNS 泄漏、延迟与 TUN 连接问题。"
+  canonicalPath="/troubleshooting/"
+  breadcrumbs={breadcrumbs}
+>
+  <section class="section">
+    <div class="container">
+      <Breadcrumb items={breadcrumbs} />
+      <div class="chapter-head">
+        <div>
+          <p class="chapter-head__kicker">STEP-BY-STEP DIAGNOSTICS</p>
+          <h1 class="chapter-head__title">问道 · 网络故障排查</h1>
+          <p class="chapter-head__desc">
+            按问题分类快速筛选，逐项核对典型表现与分步修复清单，精准定位本地网络、客户端配置或远端链路异常。
+          </p>
+        </div>
+        <a href="/articles/proxy-troubleshooting-handbook/" class="chapter-head__more">阅读长文排查手册 →</a>
+      </div>
+
+      <!-- Category Filter Strip -->
+      <div class="ts-filter" role="tablist" aria-label="故障分类筛选">
+        {categories.map((cat, idx) => (
+          <button
+            type="button"
+            class:list={['ts-filter__btn', idx === 0 && 'is-active']}
+            data-ts-filter={cat}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      <!-- Symptom Index + Step-by-Step Checklist -->
+      <div class="ts-list" data-ts-list>
+        {DIAGNOSTIC_ISSUES.map((issue) => (
+          <article class="ts-row" data-ts-cat={issue.category}>
+            <div class="ts-row__left">
+              <span class="seal-mark">{issue.code}</span>
+              <span class="ts-row__cat">{issue.category}</span>
+              <h2>{issue.title}</h2>
+              <p class="ts-row__symptom"><strong>典型表现：</strong>{issue.symptom}</p>
+            </div>
+            <div class="ts-row__right">
+              <p class="ts-row__step-label">建议排查次序</p>
+              <ol class="ts-row__steps">
+                {issue.steps.map((s) => (
+                  <li>{s}</li>
+                ))}
+              </ol>
+              <a href={issue.href} class="ts-row__link">进入对应详细图文解析 →</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .ts-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .ts-filter__btn {
+    padding: 0.42rem 0.85rem;
+    border: 1px solid var(--line-ink-strong);
+    background: var(--paper-pure);
+    color: var(--ink-mid);
+    font-size: 0.84rem;
+    cursor: pointer;
+  }
+
+  .ts-filter__btn.is-active,
+  .ts-filter__btn:hover {
+    background: var(--ink-deep);
+    border-color: var(--ink-deep);
+    color: var(--paper-white);
+  }
+
+  .ts-list {
+    border-top: 1.5px solid var(--ink-deep);
+  }
+
+  .ts-row {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 2rem;
+    padding: 1.65rem 0;
+    border-bottom: 1px solid var(--line-ink);
+  }
+
+  .ts-row[hidden] {
+    display: none;
+  }
+
+  .ts-row__cat {
+    font-size: 0.78rem;
+    color: var(--pine-gray);
+    margin-left: 0.6rem;
+  }
+
+  .ts-row__left h2 {
+    font-size: 1.24rem;
+    margin: 0.65rem 0 0.45rem;
+  }
+
+  .ts-row__symptom {
+    font-size: 0.88rem;
+    color: var(--ink-mid);
+  }
+
+  .ts-row__symptom strong {
+    color: var(--ink-deep);
+  }
+
+  .ts-row__right {
+    background: var(--paper-pure);
+    border-left: 2px solid var(--line-ink-strong);
+    padding: 1.1rem 1.3rem;
+  }
+
+  .ts-row__step-label {
+    font-family: var(--font-serif);
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 0.55rem;
+  }
+
+  .ts-row__steps {
+    margin: 0 0 0.85rem;
+    padding-left: 1.2rem;
+    font-size: 0.87rem;
+    color: var(--ink-mid);
+    display: grid;
+    gap: 0.35rem;
+  }
+
+  .ts-row__link {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--cinnabar);
+  }
+
+  @media (max-width: 820px) {
+    .ts-row {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+  }
+</style>
+
+<script>
+  const btns = document.querySelectorAll<HTMLButtonElement>('[data-ts-filter]');
+  const rows = document.querySelectorAll<HTMLElement>('[data-ts-cat]');
+
+  btns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.tsFilter || '全部症状';
+      btns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      rows.forEach((r) => {
+        r.hidden = target !== '全部症状' && r.dataset.tsCat !== target;
+      });
+    });
+  });
+</script>
