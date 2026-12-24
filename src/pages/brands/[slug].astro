@@ -64,7 +64,7 @@ const breadcrumbs = [
             </div>
 
             <div class="bd-hero__cta">
-              <a href={brand.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn--cinnabar">
+              <a href={brand.registrationUrl} data-random-urls={brand.registrationUrls ? JSON.stringify(brand.registrationUrls) : undefined} target="_blank" rel="noopener noreferrer" class="btn btn--cinnabar">
                 前往 {brand.name} 注册入口 ↗
               </a>
               <span class="bd-hero__date num">资料更新时间：{brand.lastVerified}</span>
@@ -129,7 +129,7 @@ const breadcrumbs = [
                 <p class="bd-coupon-code">参考优惠码：<code>{brand.couponCode}</code></p>
                 <p class="bd-coupon-note">{brand.couponNote}</p>
               </div>
-              <a href={brand.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn--ink">
+              <a href={brand.registrationUrl} data-random-urls={brand.registrationUrls ? JSON.stringify(brand.registrationUrls) : undefined} target="_blank" rel="noopener noreferrer" class="btn btn--ink">
                 前往官网核验注册 ↗
               </a>
             </div>

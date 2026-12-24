@@ -92,7 +92,7 @@ const protocols = ['全部协议', 'Shadowsocks', 'Trojan', 'V2Ray', 'VLESS', 'H
             <td>{row.lineType}</td>
             {!compact && <td class="pt-proto">{row.protocols.join(' / ')}</td>}
             <td class="pt-actions">
-              <a href={row.registrationUrl} target="_blank" rel="noopener noreferrer" class="pt-reg">注册 ↗</a>
+              <a href={row.registrationUrl} data-random-urls={row.registrationUrls ? JSON.stringify(row.registrationUrls) : undefined} target="_blank" rel="noopener noreferrer" class="pt-reg">注册 ↗</a>
               <a href={`/brands/${row.brandSlug}/`} class="pt-arch">档案</a>
             </td>
           </tr>

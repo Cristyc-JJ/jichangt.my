@@ -63,7 +63,7 @@ const breadcrumbs = [
                     <p class="topic-card__price num">{b.startingPriceLabel}</p>
                     <div class="topic-card__links">
                       <a href={`/brands/${b.slug}/`}>品牌档案</a>
-                      <a href={b.registrationUrl} target="_blank" rel="noopener noreferrer" class="is-reg">注册入口 ↗</a>
+                      <a href={b.registrationUrl} data-random-urls={b.registrationUrls ? JSON.stringify(b.registrationUrls) : undefined} target="_blank" rel="noopener noreferrer" class="is-reg">注册入口 ↗</a>
                     </div>
                   </div>
                 ))}

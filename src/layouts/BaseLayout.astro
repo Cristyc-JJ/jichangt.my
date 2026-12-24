@@ -94,6 +94,31 @@ const { transparentHeader = false, ...seoProps } = Astro.props;
         );
         document.querySelectorAll('[data-ink-reveal]').forEach((el) => observer.observe(el));
       }
+
+      // Randomized multi-domain registration links
+      const assignRandomUrl = (link: HTMLAnchorElement) => {
+        const raw = link.dataset.randomUrls;
+        if (!raw) return;
+        try {
+          const urls = JSON.parse(raw);
+          if (Array.isArray(urls) && urls.length > 0) {
+            link.href = urls[Math.floor(Math.random() * urls.length)];
+          }
+        } catch {
+          // Keep default href fallback on parse failure
+        }
+      };
+
+      document.querySelectorAll<HTMLAnchorElement>('a[data-random-urls]').forEach(assignRandomUrl);
+
+      const handleRandomLinkEvent = (event: MouseEvent) => {
+        const target = event.target as HTMLElement | null;
+        const link = target?.closest<HTMLAnchorElement>('a[data-random-urls]');
+        if (link) assignRandomUrl(link);
+      };
+
+      document.addEventListener('click', handleRandomLinkEvent, true);
+      document.addEventListener('auxclick', handleRandomLinkEvent, true);
     </script>
   </body>
 </html>

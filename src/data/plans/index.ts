@@ -25,6 +25,7 @@ export interface FlattenedPlanRow {
   deviceSupport: string;
   couponCode: string;
   registrationUrl: string;
+  registrationUrls?: string[];
   note?: string;
 }
 
@@ -67,6 +68,7 @@ export const ALL_PLAN_ROWS: FlattenedPlanRow[] = AIRPORT_BRANDS.flatMap((brand) 
     deviceSupport: brand.deviceSupport,
     couponCode: brand.couponCode,
     registrationUrl: brand.registrationUrl,
+    registrationUrls: brand.registrationUrls,
     note: plan.note,
   }))
 );

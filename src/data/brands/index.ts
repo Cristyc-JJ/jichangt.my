@@ -51,6 +51,7 @@ export interface AirportBrand {
   couponCode: string;
   couponNote: string;
   registrationUrl: string;
+  registrationUrls?: string[];
   lastVerified: string;
   dataStatus: string;
   relatedArticles: string[];
@@ -116,7 +117,12 @@ export const AIRPORT_BRANDS: AirportBrand[] = [
     startingTrafficLabel: '120GB/月 · 不限时 200GB',
     couponCode: 'xk808',
     couponNote: '参考优惠码 xk808（不同参考页对折后价记录存在差异，适用条件以实时结账页为准）',
-    registrationUrl: 'https://cristyc.edgenovaaff.cc/#/register?code=WWiIvxL9',
+    registrationUrl: 'https://vip01.edgenovaaff.cc/#/register?code=WWiIvxL9',
+    registrationUrls: [
+      'https://vip02.edgenovaaff.cc/#/register?code=WWiIvxL9',
+      'https://vip03.edgenovaaff.cc/#/register?code=WWiIvxL9',
+      'https://vip01.edgenovaaff.cc/#/register?code=WWiIvxL9',
+    ],
     lastVerified: '2026-12-09',
     dataStatus: '已按参考资料建档 · 实时价格与优惠以官网为准',
     relatedArticles: [

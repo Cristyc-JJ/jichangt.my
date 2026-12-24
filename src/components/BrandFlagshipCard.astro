@@ -38,7 +38,7 @@ const orderedPlans = getBrandOrderedPlans(brand);
       </div>
 
       <div class="flagship-card__cta-col">
-        <a href={brand.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn--cinnabar">
+        <a href={brand.registrationUrl} data-random-urls={brand.registrationUrls ? JSON.stringify(brand.registrationUrls) : undefined} target="_blank" rel="noopener noreferrer" class="btn btn--cinnabar">
           进入边缘节点注册 →
         </a>
         <a href={`/brands/${brand.slug}/`} class="btn btn--outline">
@@ -103,7 +103,7 @@ const orderedPlans = getBrandOrderedPlans(brand);
     </dl>
 
     <div class="featured-card__actions">
-      <a href={brand.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn--ink">前往注册入口 →</a>
+      <a href={brand.registrationUrl} data-random-urls={brand.registrationUrls ? JSON.stringify(brand.registrationUrls) : undefined} target="_blank" rel="noopener noreferrer" class="btn btn--ink">前往注册入口 →</a>
       <a href={`/brands/${brand.slug}/`} class="btn btn--outline">完整档案与套餐</a>
     </div>
   </article>
@@ -133,7 +133,7 @@ const orderedPlans = getBrandOrderedPlans(brand);
 
     <div class="std-brand-card__foot">
       <a href={`/brands/${brand.slug}/`} class="std-brand-card__detail">完整档案 →</a>
-      <a href={brand.registrationUrl} target="_blank" rel="noopener noreferrer" class="std-brand-card__reg">注册入口 ↗</a>
+      <a href={brand.registrationUrl} data-random-urls={brand.registrationUrls ? JSON.stringify(brand.registrationUrls) : undefined} target="_blank" rel="noopener noreferrer" class="std-brand-card__reg">注册入口 ↗</a>
     </div>
   </article>
 )}

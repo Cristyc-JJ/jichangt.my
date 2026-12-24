@@ -75,7 +75,7 @@ const buyerTopics = [
                 </div>
                 <p class="flagship-spread__desc">{edgenova.description}</p>
                 <div class="flagship-spread__actions">
-                  <a href={edgenova.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn--cinnabar">
+                  <a href={edgenova.registrationUrl} data-random-urls={edgenova.registrationUrls ? JSON.stringify(edgenova.registrationUrls) : undefined} target="_blank" rel="noopener noreferrer" class="btn btn--cinnabar">
                     进入边缘节点注册入口 ↗
                   </a>
                   <a href={`/brands/${edgenova.slug}/`} class="btn btn--outline">
@@ -231,7 +231,7 @@ const buyerTopics = [
                 </div>
                 <div class="folio-card__foot">
                   <a href={`/brands/${brand.slug}/`}>完整档案 →</a>
-                  <a href={brand.registrationUrl} target="_blank" rel="noopener noreferrer" class="is-reg">注册入口 ↗</a>
+                  <a href={brand.registrationUrl} data-random-urls={brand.registrationUrls ? JSON.stringify(brand.registrationUrls) : undefined} target="_blank" rel="noopener noreferrer" class="is-reg">注册入口 ↗</a>
                 </div>
               </article>
             ))}
@@ -297,7 +297,7 @@ const buyerTopics = [
                     <div><dt>参考优惠码</dt><dd><code>{b.couponCode}</code></dd></div>
                   </dl>
                   <div class="rank-detail__actions">
-                    <a href={b.registrationUrl} target="_blank" rel="noopener noreferrer" class="btn btn--cinnabar">
+                    <a href={b.registrationUrl} data-random-urls={b.registrationUrls ? JSON.stringify(b.registrationUrls) : undefined} target="_blank" rel="noopener noreferrer" class="btn btn--cinnabar">
                       前往 {b.name} 注册入口 ↗
                     </a>
                     <a href={`/brands/${b.slug}/`} class="btn btn--outline">进入独立品牌页 →</a>
@@ -366,7 +366,7 @@ const buyerTopics = [
                         <span class="topic-row__price num">{b.startingPriceLabel}</span>
                         <div class="topic-row__links">
                           <a href={`/brands/${b.slug}/`}>档案</a>
-                          <a href={b.registrationUrl} target="_blank" rel="noopener noreferrer" class="is-reg">注册 ↗</a>
+                          <a href={b.registrationUrl} data-random-urls={b.registrationUrls ? JSON.stringify(b.registrationUrls) : undefined} target="_blank" rel="noopener noreferrer" class="is-reg">注册 ↗</a>
                         </div>
                       </div>
                     ))}
