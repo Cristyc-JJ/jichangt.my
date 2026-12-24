@@ -10,7 +10,8 @@
     "preview": "astro preview --host",
     "check": "astro check",
     "check:domain": "node scripts/check-domain.mjs",
-    "audit:seo": "node scripts/seo-audit.mjs"
+    "audit:seo": "node scripts/seo-audit.mjs",
+    "indexnow": "node scripts/submit-indexnow.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",
